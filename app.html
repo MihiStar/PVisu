@@ -1,0 +1,1253 @@
+<title>PVisu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Várandósság hétről hétre: illusztráció, tünetek, étrend, teendők, magyar vizsgálati naptár, ellenőrizhető orvosi forrásokkal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one-hand phone app. Sticky header, week scrubber, illustrated week card,
+   filterable fact sections, bottom tab bar. Wide screens: nav in header, two columns. */
+:root{
+  --bg:#fbf5f8; --surface:#ffffff; --surface-2:#f6eef5; --ink:#2b1830; --ink-2:#614c64; --line:#eadbe7;
+  --pink:#ef8fb4; --pink-soft:#fde7f0; --red:#c2304f; --red-ink:#a3203d; --red-soft:#fbe4ea;
+  --lav:#9d86de; --lav-soft:#eeeafb; --mauve:#a86e92; --mauve-soft:#f4e6ef;
+  --ok:#2f7d4f; --ok-soft:#e3f3e8; --warn:#9a6411; --warn-soft:#fbf0dc;
+  --body:#ecc9d9; --body-2:#ddb0c6; --hair:#7a4a68; --womb:#fbd9e5; --womb-line:#df7fa2;
+  --fluid:#fff2f7; --placenta:#d7678c; --baby:#f6b7a8; --baby-line:#d58a79; --cord:#e1809c;
+  --hero-1:#fdeef4; --hero-2:#f1edfc; --hero-3:#f6eaf1;
+  --shadow:0 1px 2px rgba(60,20,50,.06),0 8px 24px rgba(60,20,50,.07);
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --text:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:18px; --tabh:64px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1a1120; --surface:#241929; --surface-2:#2e2135; --ink:#f8ebf3; --ink-2:#cdb6c9; --line:#3e2d45;
+  --pink:#f39bc0; --pink-soft:#3b2232; --red:#ff6f8f; --red-ink:#ff8fa8; --red-soft:#3d1d29;
+  --lav:#b9a6f3; --lav-soft:#2c2547; --mauve:#d7a1c5; --mauve-soft:#372436;
+  --ok:#73cc94; --ok-soft:#1d3326; --warn:#ecb867; --warn-soft:#3a2d17;
+  --body:#5a3d5f; --body-2:#4b3150; --hair:#2d1a2e; --womb:#5c2a45; --womb-line:#f08db3;
+  --fluid:#3a2040; --placenta:#d06388; --baby:#f2a594; --baby-line:#ffc2b3; --cord:#e8829f;
+  --hero-1:#2c1a29; --hero-2:#251f3b; --hero-3:#2d1d2c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark; }}
+:root[data-theme="dark"]{
+  --bg:#1a1120; --surface:#241929; --surface-2:#2e2135; --ink:#f8ebf3; --ink-2:#cdb6c9; --line:#3e2d45;
+  --pink:#f39bc0; --pink-soft:#3b2232; --red:#ff6f8f; --red-ink:#ff8fa8; --red-soft:#3d1d29;
+  --lav:#b9a6f3; --lav-soft:#2c2547; --mauve:#d7a1c5; --mauve-soft:#372436;
+  --ok:#73cc94; --ok-soft:#1d3326; --warn:#ecb867; --warn-soft:#3a2d17;
+  --body:#5a3d5f; --body-2:#4b3150; --hair:#2d1a2e; --womb:#5c2a45; --womb-line:#f08db3;
+  --fluid:#3a2040; --placenta:#d06388; --baby:#f2a594; --baby-line:#ffc2b3; --cord:#e8829f;
+  --hero-1:#2c1a29; --hero-2:#251f3b; --hero-3:#2d1d2c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark; }
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--red-ink)}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--display);font-variation-settings:"SOFT" 100;text-wrap:balance;margin:0;line-height:1.15;font-weight:600}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0;margin-right:auto}
+.brand svg{flex:none}
+.brand b{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:.2px;display:block;line-height:1}
+.brand small{display:block;color:var(--ink-2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datebtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px;font-variant-numeric:tabular-nums}
+.datebtn.set{background:var(--red-soft);border-color:transparent;color:var(--red-ink)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface-2)}
+.lang button{border:0;background:transparent;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--ink-2);min-height:30px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+
+/* navigation: bottom bar on phones, header row on wide screens */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
+  padding:4px max(16px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-around}
+.tabs button{flex:1;max-width:120px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;color:var(--ink-2);font-size:11.5px;font-weight:700}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current="page"]{color:var(--red-ink);background:var(--red-soft)}
+main{padding-top:14px;padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom,0px));min-height:60vh}
+@media (min-width:900px){
+  .tabs{position:static;border:0;padding:0;background:transparent;justify-content:center;gap:4px}
+  .tabs button{flex:none;flex-direction:row;gap:8px;padding:8px 14px;font-size:14px;max-width:none}
+  .tabs button svg{width:20px;height:20px}
+  .top-in{gap:20px}
+  main{padding-bottom:48px}
+}
+
+/* generic controls */
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--ink-2);white-space:nowrap;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-block:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrapc{flex-wrap:wrap;overflow:visible}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;white-space:nowrap;color:var(--ink-2);min-height:34px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.7;font-weight:600}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--ink);min-height:42px}
+.searchrow{display:flex;gap:8px;align-items:center}
+.searchrow .input{flex:1;min-width:0}
+select.input{width:auto}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:800;background:var(--ink);color:var(--surface);min-height:42px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--red);color:var(--surface)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:22px;line-height:1;color:var(--ink);flex:none}
+.iconbtn:disabled{opacity:.35;cursor:default}
+.controls{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.pagehead{margin:4px 0 14px}
+.pagehead h1{font-size:30px}
+.pagehead p{margin:6px 0 0;color:var(--ink-2);max-width:65ch}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.empty{padding:24px;text-align:center;color:var(--ink-2)}
+
+/* source button */
+.srcb{display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;margin-left:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:1px 7px 1px 6px;font-size:11.5px;font-weight:800;line-height:1.6;position:relative;font-variant-numeric:tabular-nums}
+.srcb::after{content:"";position:absolute;inset:-8px -4px}
+.srcb svg{width:12px;height:12px}
+.srcb:hover{border-color:var(--lav);color:var(--ink)}
+
+/* weeks view */
+.weektools{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.toolrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.strip{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:thin}
+.wk{flex:none;scroll-snap-align:center;width:42px;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:800;font-size:15px;position:relative;font-variant-numeric:tabular-nums;color:var(--ink)}
+.wk::before{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:4px;border-radius:2px;background:var(--tc)}
+.wk.t1{--tc:var(--pink)} .wk.t2{--tc:var(--lav)} .wk.t3{--tc:var(--mauve)}
+.wk.on{background:var(--red);border-color:var(--red);color:var(--surface)}
+.wk.on::before{background:rgba(255,255,255,.75)}
+.wk.now::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--surface)}
+.wk.on.now::after{background:#fff;box-shadow:0 0 0 2px var(--red)}
+.nudge{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;width:100%;text-align:left;border:1px dashed var(--pink);background:var(--pink-soft);border-radius:14px;padding:10px 14px;color:var(--ink);margin-bottom:12px;font-size:14px;line-height:1.4}
+.nudge svg{flex:none;color:var(--red-ink)}
+.nudge span{flex:1 1 220px;min-width:0}
+.nudge b{color:var(--red-ink);white-space:nowrap;margin-left:auto}
+.weekgrid{display:grid;gap:16px}
+@media (min-width:900px){
+  .weekgrid{grid-template-columns:minmax(380px,440px) minmax(0,1fr);align-items:start}
+  .hero{position:sticky;top:130px}
+}
+.hero{border-radius:24px;padding:14px 14px 16px;background:var(--hb);border:1px solid var(--line)}
+.hero.t1{--hb:var(--hero-1);--tc:var(--pink)} .hero.t2{--hb:var(--hero-2);--tc:var(--lav)} .hero.t3{--hb:var(--hero-3);--tc:var(--mauve)}
+.hero-top{display:flex;align-items:center;gap:8px}
+.hero-title{flex:1;text-align:center;min-width:0}
+.kicker{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-2)}
+.hero h1{font-size:44px;margin:2px 0 0;font-variation-settings:"SOFT" 100,"opsz" 144}
+.sub{margin:2px 0 0;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+.viz{margin:6px 0 0;position:relative}
+.viz svg{display:block;width:100%;height:auto;max-width:100%;touch-action:pan-y}
+.viz figcaption{font-size:11.5px;color:var(--ink-2);text-align:center;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat.cmp{grid-column:1 / -1}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.stat .k{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-2)}
+.stat b{font-family:var(--display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat .s{font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.stat .srcb{align-self:flex-start;margin:4px 0 0}
+.cmprow{display:flex;align-items:center;gap:10px;margin-top:2px}
+.cmprow .s{font-size:14px;color:var(--ink);font-weight:700;flex:1;min-width:0}
+.cmprow .srcb{margin:0}
+.fruit{width:44px;height:44px;flex:none;border-radius:50%;background:var(--surface-2)}
+.chip.tog[aria-pressed="true"]{background:var(--lav-soft);border-color:var(--lav);color:var(--ink)}
+.chip.tog[aria-pressed="true"]::before{content:"✓";font-weight:900;color:var(--lav)}
+@media (max-width:430px){.brand small{display:none}.brand b{font-size:21px}}
+.prog{margin-top:12px}
+.progbar{height:8px;border-radius:4px;background:var(--surface);border:1px solid var(--line);overflow:hidden;position:relative}
+.progbar span{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--pink),var(--lav) 50%,var(--mauve));border-radius:4px}
+.progtxt{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:4px;font-variant-numeric:tabular-nums}
+
+.detail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.sec h2{font-size:20px;display:flex;align-items:center;gap:8px}
+.sec h2 .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);flex:none}
+.sec h2 .ic svg{width:16px;height:16px}
+.facts{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.facts li{position:relative;padding-left:16px;max-width:68ch}
+.facts li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--tc,var(--pink))}
+.sec.baby{--tc:var(--pink)} .sec.mom{--tc:var(--mauve)} .sec.tips{--tc:var(--lav)} .sec.mind{--tc:var(--mauve)}
+.symchips{margin-top:10px}
+.care-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.care-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.wkpill{font-size:12px;font-weight:800;border-radius:8px;padding:3px 7px;background:var(--surface-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.care-item.soon .wkpill{background:transparent;border:1px dashed var(--line)}
+.care-item b{font-weight:800}
+.care-item p{margin:2px 0 0;font-size:13.5px;color:var(--ink-2)}
+.sublabel{font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-2);margin:12px 0 4px}
+.mindcard{background:var(--mauve-soft);border-radius:14px;padding:12px 14px;margin-top:10px}
+.mindcard h3{font-size:16px}
+.mindcard p{margin:4px 0 0;max-width:68ch}
+.linkbtn{border:0;background:transparent;color:var(--red-ink);font-weight:800;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.warnlink{display:flex;gap:10px;align-items:center;width:100%;border:1px solid var(--red);background:var(--red-soft);color:var(--red-ink);border-radius:14px;padding:12px 14px;font-weight:800;text-align:left}
+
+/* stages */
+.tl{display:grid;grid-template-columns:repeat(42,minmax(0,1fr));gap:2px;margin:6px 0 4px}
+.tl button{height:30px;border:0;border-radius:4px;background:var(--tc);opacity:.55;padding:0;position:relative}
+.tl button.t1{--tc:var(--pink)} .tl button.t2{--tc:var(--lav)} .tl button.t3{--tc:var(--mauve)}
+.tl button.ms{opacity:1}
+.tl button.ms::after{content:"";position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--red)}
+.tl button.cur{outline:2px solid var(--red);outline-offset:1px;opacity:1}
+.tllab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tricards{display:grid;gap:14px;margin-top:16px}
+@media (min-width:900px){.tricards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tri{border-radius:20px;padding:16px;background:var(--hb);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.tri.t1{--hb:var(--hero-1);--tc:var(--pink)} .tri.t2{--hb:var(--hero-2);--tc:var(--lav)} .tri.t3{--hb:var(--hero-3);--tc:var(--mauve)}
+.tri header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:3px solid var(--tc);padding-bottom:8px}
+.tri h2{font-size:22px}
+.tri dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.tri dt{font-size:11.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-2)}
+.tri dd{margin:0}
+.tri .btn{align-self:flex-start;margin-top:auto}
+.block{margin-top:24px}
+.block>h2{font-size:22px;margin-bottom:10px}
+.stagelist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.stagelist li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.stagelist .wkpill{margin-top:2px}
+.stagelist b{display:block}
+.mslist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+@media (min-width:640px){.mslist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mslist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink)}
+.mslist .wkpill{min-width:64px;text-align:center}
+
+/* accordion cards */
+.acc{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.card>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h3{font-size:18px;flex:1;min-width:0}
+details.card>summary .chev{transition:transform .2s;flex:none;color:var(--ink-2)}
+details.card[open]>summary .chev{transform:rotate(180deg)}
+.cardbody{padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}
+.cardbody p{margin:0;max-width:68ch}
+.cardbody h4{margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-2)}
+.cardbody ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.cardbody ul.red li::marker{color:var(--red)}
+.redbox{background:var(--red-soft);border-radius:12px;padding:8px 12px 10px;margin-top:6px}
+.redbox h4{color:var(--red-ink);margin-top:2px}
+.rng{font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* alert */
+.alert{border:2px solid var(--red);background:var(--red-soft);border-radius:var(--r);padding:14px 16px;margin-bottom:16px}
+.alert h2{font-size:19px;color:var(--red-ink);display:flex;gap:8px;align-items:center}
+.alert ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.alert .call{margin:10px 0 0;font-weight:800}
+
+/* food */
+.groups{display:grid;gap:12px}
+@media (min-width:700px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.gcard h3{font-size:19px}
+.gcard .amt{font-weight:800;color:var(--red-ink);font-size:14px}
+.gcard p{margin:0}
+.energy{background:var(--lav-soft);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;max-width:none}
+.vlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vitem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.vitem .vpill{grid-row:span 2}
+.vitem b{font-weight:800}
+.vitem p{margin:0;color:var(--ink-2);font-size:14px}
+.vpill{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:8px;padding:4px 8px;white-space:nowrap;margin-top:2px}
+.v-avoid{background:var(--red-soft);color:var(--red-ink)}
+.v-careful{background:var(--warn-soft);color:var(--warn)}
+.v-limit{background:var(--lav-soft);color:var(--ink)}
+.v-ok{background:var(--ok-soft);color:var(--ok)}
+.dot.v-avoid{background:var(--red)} .dot.v-careful{background:var(--warn)} .dot.v-limit{background:var(--lav)} .dot.v-ok{background:var(--ok)}
+.nut .dose{font-weight:800}
+.supp{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--surface-2);color:var(--ink-2)}
+.supp.yes{background:var(--red-soft);color:var(--red-ink)}
+.supp.doctor{background:var(--warn-soft);color:var(--warn)}
+table.wt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--surface);border-radius:14px;overflow:hidden}
+.wt th,.wt td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.wt th{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2)}
+.wt tr.hl td{background:var(--red-soft);font-weight:800}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.bmi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.bmiout{font-weight:800;margin:0 0 10px}
+
+/* do & don't */
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.todo .mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.todo .do .mk,.todo li.do .mk{background:var(--ok-soft);color:var(--ok)}
+.todo li.dont .mk{background:var(--red-soft);color:var(--red-ink)}
+.todo .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;background:var(--surface-2);color:var(--ink-2)}
+
+/* checkups */
+.cklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.ck{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.ck .wkpill{grid-row:1 / span 4;grid-column:1;align-self:start;min-width:72px;text-align:center}
+.ck > :not(.wkpill){grid-column:2;min-width:0}
+.ck .ty{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2)}
+.ck b{font-weight:800}
+.ck p{margin:0;font-size:14px;color:var(--ink-2)}
+.ck .dates{font-size:13px;font-weight:800;color:var(--red-ink)}
+.ck.past{opacity:.6}
+.ck.cur{border:2px solid var(--red)}
+
+/* books & sources */
+.books{display:grid;gap:12px}
+@media (min-width:760px){.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.book{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px}
+.book h3{font-size:18px}
+.book .by{font-weight:700}
+.book .cred{font-size:13px;color:var(--ink-2)}
+.book p{margin:0}
+.book .meta{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.book .btn{align-self:flex-start;margin-top:6px;text-decoration:none}
+.srclist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.srcitem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.srcitem .org{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.srcitem a{font-weight:700;overflow-wrap:anywhere}
+.srcitem .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.prose{max-width:70ch}
+.prose h2{font-size:21px;margin:22px 0 6px}
+.prose p{margin:0 0 10px}
+.morelist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.morelist button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;color:var(--ink)}
+.morelist svg{width:26px;height:26px;color:var(--red-ink);flex:none}
+.morelist b{display:block;font-size:17px;font-family:var(--display);font-weight:600}
+.morelist span{color:var(--ink-2);font-size:13.5px}
+
+/* sheet */
+.sheet-back{position:fixed;inset:0;background:rgba(20,8,20,.45);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:22px 22px 0 0;max-height:86vh;display:flex;flex-direction:column;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -10px 40px rgba(40,10,40,.25);animation:up .18s ease-out}
+@media (min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));border-radius:22px;max-height:80vh;animation:none}}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}details.card>summary .chev{transition:none}}
+.sheet-grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
+.sheet-head h2{flex:1;font-size:20px}
+.sheet-body{overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}
+.srcsheet{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.srcsheet li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.srcsheet .org{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.srcsheet .t{font-weight:700}
+.srcsheet .meta{font-size:12.5px;color:var(--ink-2)}
+.srcsheet a.btn{align-self:flex-start;text-decoration:none;margin-top:4px;padding:8px 14px;min-height:38px}
+.radio{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.radio label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700}
+.datebox{display:flex;flex-direction:column;gap:12px}
+.gabox{background:var(--red-soft);border-radius:14px;padding:12px 14px}
+.gabox b{font-family:var(--display);font-size:26px;font-weight:600;color:var(--red-ink)}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+.loading{padding:40px 0;text-align:center;color:var(--ink-2)}
+
+/* password screen (published site only) */
+html.locked .tabs,html.locked #datebtn{display:none}
+.lock{display:grid;place-items:center;min-height:62vh;padding-block:20px}
+.lockcard{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.lockcard .lockic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--pink-soft);color:var(--red-ink)}
+.lockcard h1{font-size:28px}
+.lockcard p{margin:0;color:var(--ink-2)}
+#lockForm{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.pwrow{display:flex;gap:8px;align-items:center}
+.pwrow .input{flex:1;min-width:0;font-size:16px}
+.check{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;color:var(--ink)}
+.check input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.err{margin:0;color:var(--red-ink);font-weight:800}
+.lockbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:18px;padding:14px 16px;border:1px dashed var(--line);border-radius:var(--r)}
+.lockbar span{flex:1 1 220px;color:var(--ink-2);font-size:13.5px}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="top-in wrap">
+      <a class="brand" href="#weeks" aria-label="PVisu">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="var(--pink-soft)"/><path d="M11 25c-2-6 0-14 7-15 6-1 9 5 7 10-1 3-4 6-9 6" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="18" r="4.2" fill="var(--lav)"/></svg>
+        <span><b>PVisu</b><small id="tagline"></small></span>
+      </a>
+      <nav class="tabs" id="tabs"></nav>
+      <button class="datebtn" id="datebtn" data-act="date"></button>
+      <div class="lang" role="group" aria-label="Nyelv / Language">
+        <button data-act="lang" data-v="hu" aria-pressed="true">HU</button><button data-act="lang" data-v="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"><p class="loading">Betöltés… / Loading…</p></main>
+</div>
+<div class="sheet-back" id="sheetBack" data-act="close" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="sheetTitle" tabindex="-1"></h2><button class="iconbtn" data-act="close" id="sheetClose" aria-label="Bezárás">×</button></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+<!--DATA-->
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clampW = (n) => Math.min(42, Math.max(1, Math.round(n) || 1));
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('pvisu.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem('pvisu.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k){ try { localStorage.removeItem('pvisu.' + k); } catch (e) {} }
+};
+
+/* ---------- state ---------- */
+const SECTIONS = ['baby','mom','sym','tips','care','mind'];
+const S = {
+  lang: store.get('lang', 'hu') === 'en' ? 'en' : 'hu',
+  view: 'weeks', weekMode: 'week', week: 12, tri: 0,
+  sections: store.get('sections', SECTIONS.slice()),
+  lmp: store.get('lmp', null),
+  symQ: '', symTri: 0, symSort: 'time', symNow: false, openSym: null, warnAll: false,
+  foodTab: 'eat', foodV: 'all', foodQ: '', foodSort: 'v', nutF: 'all',
+  todoT: 'all', todoC: 'all', todoTri: 0, todoQ: '',
+  ckType: 'all', bookLang: 'all', bookAud: 'all', srcQ: '', srcLang: 'all', srcKind: 'all',
+  bmiH: store.get('bmiH', ''), bmiW: store.get('bmiW', '')
+};
+let D = null;
+
+/* ---------- text ---------- */
+const T = {
+hu: {
+  tagline:'Várandósság hétről hétre', navWeeks:'Hetek', navSym:'Tünetek', navFood:'Étrend', navTodo:'Teendők', navMore:'Több',
+  checkups:'Vizsgálatok', books:'Könyvek', sources:'Források', about:'Névjegy', setDate:'Dátum', close:'Bezárás',
+  weekN:(n)=>n+'. hét', weeks:(a,b)=>a===b? a+'. hét' : a+'–'+b+'. hét', byWeek:'Hétről hétre', byStage:'Szakaszok', all:'Mind',
+  triName:['','I. trimeszter','II. trimeszter','III. trimeszter'], triShort:['','I.','II.','III.'],
+  prevWeek:'Előző hét', nextWeek:'Következő hét', length:'Hossz', weight:'Súly', size:'Méret',
+  lenType:{emb:'az embrió hossza',crl:'fejtető–far hossz',chl:'fejtető–sarok hossz'},
+  wRange:(a,b)=>'10–90. percentilis: '+a+'–'+b, noWeight:'a WHO-táblázat a 14. héttől ad súlyt', noLen:'még nincs mérhető embrió',
+  noLen41:'átlagos újszülött: kb. 3–4 kg', median:'medián becsült súly',
+  cmpSize:(x)=>'Kb. akkora, mint '+x, cmpLen:(x)=>'Kb. olyan hosszú, mint '+x, cmpNone:'–', cmpNote:'szemléltetés',
+  vizNote:'Szemléltető ábra, nem méretarányos. A kör nagyítva mutatja a babát.', scale:'valós méret',
+  vizAria:(w)=>'Illusztráció: a várandósság '+w+'. hete, a baba az anya testében',
+  secBaby:'A baba', secMom:'A te tested', secSym:'Gyakori tünetek most', secTips:'Teendők, tanácsok', secCare:'Vizsgálatok és oltások', secMind:'Lelki oldal',
+  secShort:{baby:'Baba',mom:'Tested',sym:'Tünetek',tips:'Teendők',care:'Vizsgálatok',mind:'Lelki'},
+  show:'Mit mutassunk?', dueNow:'Most esedékes', dueSoon:'Hamarosan (2 héten belül)', noneNow:'Ezen a héten nincs esedékes kötelező vizsgálat.',
+  allCheckups:'Teljes vizsgálati naptár', whenHelp:'Mikor kérj azonnal segítséget?', getHelpNow:'Azonnal kérj segítséget, ha…',
+  call112:'Életveszélyben hívd a 112-t. Ha bizonytalan vagy, hívd a szülészetet vagy az orvosodat – akár éjjel is.',
+  showAll:(n)=>'Mind a '+n+' jel', showLess:'Kevesebb', symNone:'Erre a hétre nincs kiemelt tünet.',
+  nudge:'Add meg az utolsó menstruációd vagy a kiírt szülési időpont dátumát, és rögtön a saját hetedet látod.', nudgeBtn:'Dátum megadása',
+  progress:(w)=>w+' / 40 hét', daysLeft:(n)=> n>=0 ? n+' nap a kiírt napig' : (-n)+' nappal a kiírt nap után',
+  srcBtn:(n)=>'Források ('+n+')', srcTitle:'Források', open:'Megnyitás ↗', page:(p)=>p+'. oldal',
+  dt:{rev:'Felülvizsgálva',upd:'Frissítve',pub:'Megjelent',force:'Hatályos'},
+  dateTitle:'Hányadik héten jársz?', dateLmp:'Utolsó menstruáció első napja', dateEdd:'Kiírt (várható) szülési időpont',
+  dateLabel:'Dátum', save:'Mentés', clear:'Törlés', goMine:'Ugrás a hetemre',
+  dateNote:'A dátumot csak ez az eszköz tárolja. Ha az ultrahang alapján más a kiírt nap, azt add meg: bizonytalan menstruációs dátumnál az első trimeszteri ultrahang méri a várandósság korát.',
+  gaNow:(w,d)=>'Ma: '+w+'+'+d, edd:'Kiírt nap', lmp:'Utolsó menstruáció', outRange:'A megadott dátum alapján most nem vagy a várandósság 1–42. hetében.',
+  badDate:'Adj meg egy érvényes dátumot.',
+  symIntro:'Gyakori várandóssági panaszok: mikor jellemzők, mi segít, és mikor kell orvoshoz fordulni.',
+  search:'Keresés…', sortTime:'Mikor jelentkezik', sortAbc:'ABC szerint', onlyWeek:(n)=>'Csak a kiválasztott hét ('+n+'.)',
+  anyTime:'bármikor', why:'Miért?', helpT:'Mit tehetsz?', redT:'Mikor kérj segítséget?', noRes:'Nincs találat.', noHelp:'Külön otthoni tanács nincs hozzá – a figyelmeztető jelekre figyelj.',
+  foodIntro:'Mit egyél, mit kerülj, mennyit hízz – a hazai dietetikusok és nemzetközi orvosi ajánlások alapján.',
+  tabEat:'Mit egyél', tabNut:'Tápanyagok', tabAvoid:'Mit kerülj', tabWeight:'Súly',
+  v:{avoid:'Kerüld',careful:'Óvatosan',limit:'Mértékkel',ok:'Nyugodtan'}, vLong:{avoid:'Kerüld',careful:'Csak átsütve / óvatosan',limit:'Mértékkel',ok:'Nyugodtan ehető'},
+  sortV:'Kategória szerint', hygiene:'Konyhai higiénia', examples:'Példák', foodsOf:'Forrásai',
+  supp:{yes:'Pótlás javasolt',doctor:'Orvossal egyeztess',no:'Ételből fedezhető',vegan:'Vegánoknak pótlás'},
+  nutF:{all:'Mind',yes:'Pótlás',doctor:'Orvossal',no:'Ételből'},
+  bmiT:'Mennyit hízhatsz?', bmiH:'Magasság (cm)', bmiW:'Súly fogantatáskor (kg)', bmiOut:(b)=>'BMI: '+b, bmiHint:'Add meg az adataidat, és kiemeljük a rád vonatkozó sort. Csak ezen az eszközön marad.',
+  bmiCol:'BMI', catCol:'Kategória', gainCol:'Ajánlott gyarapodás', kg:'kg',
+  todoIntro:'Konkrét, forrással alátámasztott tennivalók és tilalmak. Szűrd téma vagy trimeszter szerint.',
+  tDo:'Tedd', tDont:'Ne tedd',
+  cats:{supp:'Vitaminok',food:'Étkezés',move:'Mozgás',med:'Gyógyszerek',life:'Életmód',inf:'Fertőzések',vacc:'Oltások',travel:'Utazás',care:'Gondozás',mind:'Lelki',birth:'Felkészülés'},
+  ckIntro:'A kötelező, térítésmentes vizsgálatok a 26/2014. (IV. 8.) EMMI rendelet 2026. szeptember 1-jétől hatályos 1. melléklete szerint, kiegészítve a javasolt oltásokkal. Ez a minimum – az orvosod ennél többet is kérhet.',
+  ck:{all:'Mind',us:'Ultrahang',lab:'Labor',ctg:'CTG',vacc:'Oltás',visit:'Vizit',admin:'Teendő'}, anyWeek:'bármikor',
+  booksIntro:'Csak orvosok vagy orvosi szakmai testületek által írt vagy szerkesztett könyvek. A gomb a kiadó vagy egy könyvtári katalógus oldalát nyitja meg.',
+  lng:{all:'Mind',hu:'Magyar',en:'Angol'}, aud:{all:'Mind',parents:'Szülőknek',pro:'Szakmai'}, isbn:'ISBN', look:'Megnézem ↗',
+  srcIntro:(n)=>'Minden állítás mellett ott a forrásgomb. Itt a teljes lista ('+n+' forrás), ellenőrzéshez.', checked:(d)=>'A források ellenőrzésének napja: '+d+'.',
+  cited:(n)=>n+' hivatkozás',
+  kinds:{all:'Mind',official:'Hivatalos egészségügyi',society:'Orvosi szakmai testület',hospital:'Kórház',research:'Tudományos közlemény',law:'Jogszabály',university:'Egyetem',nutrition:'Dietetikusok',booklet:'Füzet'},
+  moreIntro:'Vizsgálati naptár, könyvajánló, források és tudnivalók.',
+  more:{checkups:'A magyar kötelező vizsgálatok és oltások hétről hétre',books:'Orvosok által írt, megbízható könyvek',sources:'Minden forrás egy helyen, ellenőrzéshez',about:'Hogyan készült, mire figyelj'},
+  devStages:'Fejlődési szakaszok', milestones:'Mérföldkövek', mindTitle:'Lelki oldal az ANYA-füzet alapján', openWeeks:'Hetek megnyitása',
+  stagesIntro:'A várandósság három trimeszterre és fejlődési szakaszokra bontva. Koppints egy hétre a részletekért.',
+  tlStart:'1. hét', tlEnd:'42. hét',
+  lockTitle:'Védett tartalom', lockText:'Add meg a jelszót a PVisu megnyitásához.', pw:'Jelszó', remember:'Jegyezze meg ezen az eszközön',
+  unlock:'Megnyitás', unlocking:'Feloldás…', badPw:'Hibás jelszó. Próbáld újra.', showPw:'Mutasd', hidePw:'Elrejt',
+  noCrypto:'Ez a böngésző nem tudja feloldani a tartalmat. Nyisd meg HTTPS-en, egy friss böngészőben.',
+  lockDev:'Zárolás', lockDevText:'Elfelejti a megjegyzett jelszót ezen az eszközön; legközelebb újra kéri.'
+},
+en: {
+  tagline:'Pregnancy week by week', navWeeks:'Weeks', navSym:'Symptoms', navFood:'Food', navTodo:'Do & don’t', navMore:'More',
+  checkups:'Check-ups', books:'Books', sources:'Sources', about:'About', setDate:'Your date', close:'Close',
+  weekN:(n)=>'Week '+n, weeks:(a,b)=>a===b? 'Week '+a : 'Weeks '+a+'–'+b, byWeek:'Week by week', byStage:'Stages', all:'All',
+  triName:['','First trimester','Second trimester','Third trimester'], triShort:['','1st','2nd','3rd'],
+  prevWeek:'Previous week', nextWeek:'Next week', length:'Length', weight:'Weight', size:'Size',
+  lenType:{emb:'embryo length',crl:'crown to rump',chl:'crown to heel'},
+  wRange:(a,b)=>'10th–90th centile: '+a+'–'+b, noWeight:'the WHO chart gives weights from week 14', noLen:'no measurable embryo yet',
+  noLen41:'average newborn: about 3–4 kg', median:'median estimated weight',
+  cmpSize:(x)=>'About the size of '+x, cmpLen:(x)=>'About the length of '+x, cmpNone:'–', cmpNote:'for illustration',
+  vizNote:'Illustrative drawing, not to scale. The circle shows the baby magnified.', scale:'actual size',
+  vizAria:(w)=>'Illustration: week '+w+' of pregnancy, the baby inside the mother’s body',
+  secBaby:'Your baby', secMom:'Your body', secSym:'Common symptoms now', secTips:'Things to do', secCare:'Check-ups and vaccines', secMind:'Emotional side',
+  secShort:{baby:'Baby',mom:'Body',sym:'Symptoms',tips:'To do',care:'Check-ups',mind:'Feelings'},
+  show:'Show', dueNow:'Due now', dueSoon:'Coming up (within 2 weeks)', noneNow:'No mandatory check-up is due this week.',
+  allCheckups:'Full check-up schedule', whenHelp:'When to get help straight away', getHelpNow:'Get help straight away if…',
+  call112:'In a life-threatening emergency call 112. If you are unsure, call your maternity unit or doctor, even at night.',
+  showAll:(n)=>'All '+n+' signs', showLess:'Show fewer', symNone:'No highlighted symptoms for this week.',
+  nudge:'Enter the first day of your last period or your due date to jump straight to your own week.', nudgeBtn:'Set your date',
+  progress:(w)=>w+' / 40 weeks', daysLeft:(n)=> n>=0 ? n+' days to your due date' : (-n)+' days past your due date',
+  srcBtn:(n)=>'Sources ('+n+')', srcTitle:'Sources', open:'Open ↗', page:(p)=>'page '+p,
+  dt:{rev:'Reviewed',upd:'Updated',pub:'Published',force:'In force from'},
+  dateTitle:'How far along are you?', dateLmp:'First day of your last period', dateEdd:'Due date',
+  dateLabel:'Date', save:'Save', clear:'Clear', goMine:'Go to my week',
+  dateNote:'Your date is stored only on this device. If your scan gave a different due date, use that one: when the period date is uncertain, a first-trimester ultrasound is used to date the pregnancy.',
+  gaNow:(w,d)=>'Today: '+w+'+'+d, edd:'Due date', lmp:'Last period', outRange:'Based on this date you are not currently in weeks 1–42 of pregnancy.',
+  badDate:'Please enter a valid date.',
+  symIntro:'Common pregnancy complaints: when they happen, what helps and when to see a doctor.',
+  search:'Search…', sortTime:'By when it starts', sortAbc:'A to Z', onlyWeek:(n)=>'Only the selected week ('+n+')',
+  anyTime:'any time', why:'Why?', helpT:'What helps', redT:'When to get help', noRes:'No results.', noHelp:'No specific self-help advice; watch for the warning signs.',
+  foodIntro:'What to eat, what to avoid and how much weight to gain, based on Hungarian dietitians and international medical guidance.',
+  tabEat:'What to eat', tabNut:'Nutrients', tabAvoid:'What to avoid', tabWeight:'Weight',
+  v:{avoid:'Avoid',careful:'Careful',limit:'Limit',ok:'Fine'}, vLong:{avoid:'Avoid',careful:'Only cooked / careful',limit:'In moderation',ok:'Fine to eat'},
+  sortV:'By category', hygiene:'Kitchen hygiene', examples:'Examples', foodsOf:'Sources in food',
+  supp:{yes:'Supplement advised',doctor:'Ask your doctor',no:'From food',vegan:'Supplement if vegan'},
+  nutF:{all:'All',yes:'Supplement',doctor:'Ask doctor',no:'From food'},
+  bmiT:'How much weight to gain', bmiH:'Height (cm)', bmiW:'Weight at conception (kg)', bmiOut:(b)=>'BMI: '+b, bmiHint:'Enter your details and we highlight your row. They stay on this device.',
+  bmiCol:'BMI', catCol:'Category', gainCol:'Recommended gain', kg:'kg',
+  todoIntro:'Concrete, sourced do’s and don’ts. Filter by topic or trimester.',
+  tDo:'Do', tDont:'Don’t',
+  cats:{supp:'Vitamins',food:'Food',move:'Exercise',med:'Medicines',life:'Lifestyle',inf:'Infections',vacc:'Vaccines',travel:'Travel',care:'Care',mind:'Wellbeing',birth:'Preparing'},
+  ckIntro:'Mandatory free check-ups under Annex 1 of Hungarian Decree 26/2014 (IV. 8.) EMMI, in force from 1 September 2026, plus recommended vaccines. This is the minimum; your doctor may order more.',
+  ck:{all:'All',us:'Ultrasound',lab:'Lab tests',ctg:'CTG',vacc:'Vaccine',visit:'Visit',admin:'Admin'}, anyWeek:'any time',
+  booksIntro:'Only books written or edited by doctors or medical societies. The button opens the publisher’s page or a library catalogue.',
+  lng:{all:'All',hu:'Hungarian',en:'English'}, aud:{all:'All',parents:'For parents',pro:'Professional'}, isbn:'ISBN', look:'View ↗',
+  srcIntro:(n)=>'Every statement has a source button. Here is the full list ('+n+' sources) for fact-checking.', checked:(d)=>'Sources checked on '+d+'.',
+  cited:(n)=>n+(n===1?' citation':' citations'),
+  kinds:{all:'All',official:'Official health service',society:'Medical society',hospital:'Hospital',research:'Research paper',law:'Legislation',university:'University',nutrition:'Dietitians',booklet:'Booklet'},
+  moreIntro:'Check-up schedule, books, sources and notes.',
+  more:{checkups:'Hungarian mandatory check-ups and vaccines by week',books:'Trustworthy books written by doctors',sources:'Every source in one place for fact-checking',about:'How this was made and what to keep in mind'},
+  devStages:'Stages of development', milestones:'Milestones', mindTitle:'The emotional side, from the ANYA-füzet booklet', openWeeks:'Open these weeks',
+  stagesIntro:'Pregnancy in three trimesters and developmental stages. Tap a week for details.',
+  tlStart:'Week 1', tlEnd:'Week 42',
+  lockTitle:'Protected content', lockText:'Enter the password to open PVisu.', pw:'Password', remember:'Remember on this device',
+  unlock:'Unlock', unlocking:'Unlocking…', badPw:'Wrong password. Try again.', showPw:'Show', hidePw:'Hide',
+  noCrypto:'This browser cannot unlock the content. Open it over HTTPS in an up-to-date browser.',
+  lockDev:'Lock', lockDevText:'Forgets the remembered password on this device; it will be asked again next time.'
+}};
+const t = (k, ...a) => { const v = (T[S.lang][k] !== undefined) ? T[S.lang][k] : T.hu[k]; return typeof v === 'function' ? v(...a) : (v === undefined ? k : v); };
+const L = (o) => o == null ? '' : (typeof o === 'string' ? o : (o[S.lang] || o.hu || o.en || ''));
+const loc = () => S.lang === 'hu' ? 'hu-HU' : 'en-GB';
+const nf = (v, d) => new Intl.NumberFormat(loc(), {maximumFractionDigits: d == null ? 1 : d, minimumFractionDigits: 0}).format(v);
+const fmtLen = (cm) => cm < 1 ? nf(cm * 10, 0) + ' mm' : nf(cm, 1) + ' cm';
+const fmtG = (g) => g >= 1000 ? nf(g / 1000, 2) + ' kg' : nf(g, 0) + ' g';
+
+/* ---------- dates ---------- */
+const parseISO = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3]); return isNaN(d) ? null : d; };
+const isoOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dayDiff = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+const todayD = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const fmtDate = (d, o) => new Intl.DateTimeFormat(loc(), o || {year:'numeric', month:'short', day:'numeric'}).format(d);
+function gaInfo(){
+  const l = parseISO(S.lmp); if (!l) return null;
+  const days = dayDiff(l, todayD());
+  return {days, w: Math.floor(days / 7), d: ((days % 7) + 7) % 7, edd: addDays(l, 280), lmp: l};
+}
+function curWeek(){ const g = gaInfo(); if (!g || g.days < 7 || g.days >= 43 * 7) return null; return clampW(g.w); }
+
+/* ---------- data access ---------- */
+const triOf = (w) => w <= 13 ? 1 : w <= 27 ? 2 : 3;
+const wk = (w) => D.weeks[w - 1];
+const stageOf = (w) => D.stages.find((s) => w >= s.from && w <= s.to);
+const inRanges = (r, w) => r.some(([a, b]) => w >= a && w <= b);
+const isAny = (sym) => sym.r.length === 1 && sym.r[0][0] <= 1 && sym.r[0][1] >= 42;
+const symRangeTxt = (sym) => isAny(sym) ? t('anyTime') : sym.r.map(([a, b]) => S.lang === 'hu' ? a + '–' + b + '.' : a + '–' + b).join(', ') + (S.lang === 'hu' ? ' hét' : (sym.r.length ? '' : ''));
+
+/* ---------- icons ---------- */
+const IC = {
+  weeks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="2"/></svg>',
+  sym:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5.2-8.5 10.7-8.5 10.7S3.5 14 3.5 8.8A4.3 4.3 0 0 1 12 6.4a4.3 4.3 0 0 1 8.5 2.4z"/><path d="M6 12h3l1.5-2.5L13 14l1.5-2H18"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c-1.6-1.2-4.6-1.3-6.2.6-2.2 2.6-1 8.3 1.7 11 1.4 1.4 2.9 1.3 4.5.4 1.6.9 3.1 1 4.5-.4 2.7-2.7 3.9-8.4 1.7-11-1.6-1.9-4.6-1.8-6.2-.6z"/><path d="M12 7.5c0-2 .8-3.5 2.5-4.5"/></svg>',
+  todo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.6 2.6L16.5 9"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>',
+  checkups:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-1.5"/><circle cx="20" cy="11" r="2"/></svg>',
+  books:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+  sources:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  about:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  book:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5c2-1 4-1 6 .5 2-1.5 4-1.5 6-.5v9c-2-1-4-1-6 .5-2-1.5-4-1.5-6-.5z"/><path d="M8 4v9"/></svg>',
+  cal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+  chev:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  warn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.3"/></svg>',
+  baby:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg>',
+  mom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="5" r="2.6"/><path d="M9 9.5c-1 3-1 6 0 8M9 9.5h3c3 1 5 4 4 7-.5 1.5-2.5 2-4 1.5M10 17.5V22M14 18v4"/></svg>',
+  tips:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  mind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg>'
+};
+
+/* ---------- small renderers ---------- */
+function srcBtn(list){
+  if (!list || !list.length) return '';
+  const n = list.length;
+  return '<button class="srcb" data-act="src" data-s="' + esc(list.join(',')) + '" aria-label="' + esc(t('srcBtn', n)) + '" title="' + esc(t('srcBtn', n)) + '">' + IC.book + '<span>' + n + '</span></button>';
+}
+const fact = (f) => '<li>' + esc(L(f)) + srcBtn(f.s) + '</li>';
+function chip(key, val, label, extra){
+  const on = String(S[key]) === String(val);
+  return '<button class="chip" data-act="set" data-k="' + key + '" data-v="' + esc(val) + '" aria-pressed="' + on + '">' + (extra || '') + esc(label) + '</button>';
+}
+function segBtn(key, val, label){ return '<button data-act="set" data-k="' + key + '" data-v="' + esc(val) + '" aria-pressed="' + (S[key] === val) + '">' + esc(label) + '</button>'; }
+
+/* ---------- illustration ---------- */
+const lerpT = (tbl, w) => { if (w <= tbl[0][0]) return tbl[0][1]; for (let i = 1; i < tbl.length; i++) { const [w1, v1] = tbl[i], [w0, v0] = tbl[i - 1]; if (w <= w1) return v0 + (v1 - v0) * (w - w0) / (w1 - w0); } return tbl[tbl.length - 1][1]; };
+const r1 = (n) => Math.round(n * 10) / 10;
+const BUMP = [[1,0],[12,2],[16,7],[20,15],[24,25],[28,35],[32,45],[36,53],[40,57],[42,57]];
+const URY = [[1,8],[6,10],[8,12],[10,15],[12,18],[14,20],[16,23],[20,27],[24,32],[28,36],[32,40],[36,45],[38,45],[40,43],[42,43]];
+const HEADR = [[10,25],[14,23],[20,20],[30,18],[42,17]];
+
+function rotOf(w){ if (w < 28) return -8; if (w >= 34) return 178; return -8 + (w - 28) / 6 * 186; }
+
+function embryo(w){ // local units: ~100 long, head up, facing +x
+  const k = Math.min(1, Math.max(0, (w - 5) / 4));
+  const sw = 16 + k * 10, hr = 13 + k * 11;
+  let s = '<path d="M10 -36 C42 -34 44 14 18 36 C4 48 -14 42 -10 26" fill="none" stroke="var(--baby-line)" stroke-width="' + r1(sw + 3) + '" stroke-linecap="round"/>' +
+          '<path d="M10 -36 C42 -34 44 14 18 36 C4 48 -14 42 -10 26" fill="none" stroke="var(--baby)" stroke-width="' + r1(sw) + '" stroke-linecap="round"/>' +
+          '<circle cx="12" cy="-30" r="' + r1(hr) + '" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="1.5"/>';
+  if (w <= 7) s += '<circle cx="28" cy="-6" r="' + r1(5 + k * 3) + '" fill="var(--placenta)" opacity=".55"/>';
+  if (w >= 6) {
+    const l = 4 + (w - 6) * 3.2;
+    s += '<ellipse cx="' + r1(33 + l * .3) + '" cy="-2" rx="' + r1(l) + '" ry="4.5" transform="rotate(25 33 -2)" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="1.2"/>' +
+         '<ellipse cx="' + r1(26 + l * .3) + '" cy="24" rx="' + r1(l) + '" ry="5" transform="rotate(35 26 24)" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="1.2"/>';
+  }
+  if (w >= 7) s += '<circle cx="' + r1(18 + k * 2) + '" cy="-33" r="2.6" fill="var(--ink-2)"/>';
+  return s;
+}
+
+function fetus(w){ // local units: crown–rump ≈ 100, head up, facing +x
+  const R = lerpT(HEADR, w), plump = Math.min(1, Math.max(0, (w - 18) / 22));
+  const hx = 10, hy = -50 + R;
+  const bw = 1 + plump * 0.18;
+  const lim = 7 + plump * 3, leg = 10 + plump * 5;
+  const limb = (d, wd) => '<path d="' + d + '" fill="none" stroke="var(--baby-line)" stroke-width="' + r1(wd + 2.4) + '" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="var(--baby)" stroke-width="' + r1(wd) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const by = hy + R * 0.55;
+  const body = 'M' + r1(-4 * bw) + ' ' + r1(by) + ' C' + r1(-30 * bw) + ' ' + r1(by + 12) + ' ' + r1(-30 * bw) + ' 40 ' + r1(-10 * bw) + ' 49 C' + r1(6 * bw) + ' 55 ' + r1(26 * bw) + ' 44 ' + r1(28 * bw) + ' 24 C' + r1(30 * bw) + ' ' + r1(by + 14) + ' ' + r1(24) + ' ' + r1(by - 2) + ' 14 ' + r1(by - 4) + ' Z';
+  let s = '';
+  s += limb('M2 40 L' + r1(28 + plump * 4) + ' 24 L' + r1(24 + plump * 3) + ' 47', leg); // far leg
+  s += '<path d="' + body + '" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="1.6"/>';
+  s += limb('M-2 38 L' + r1(30 + plump * 4) + ' 30 L' + r1(28 + plump * 2) + ' 50', leg); // near leg
+  s += '<circle cx="' + hx + '" cy="' + r1(hy) + '" r="' + r1(R) + '" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="1.6"/>';
+  s += limb('M' + r1(12) + ' ' + r1(hy + R * 0.95) + ' L' + r1(24 + plump * 2) + ' ' + r1(hy + R * 1.5) + ' L' + r1(hx + R * 0.95) + ' ' + r1(hy + R * 0.45), lim); // arm to face
+  s += '<path d="M' + r1(hx + R * 0.35) + ' ' + r1(hy - R * 0.05) + ' q' + r1(R * 0.18) + ' ' + r1(R * 0.12) + ' ' + r1(R * 0.36) + ' 0" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round"/>'; // closed eye
+  s += '<path d="M' + r1(hx - R * 0.3) + ' ' + r1(hy - R * 0.15) + ' q' + r1(-R * 0.25) + ' ' + r1(R * 0.25) + ' 0 ' + r1(R * 0.5) + '" fill="none" stroke="var(--baby-line)" stroke-width="1.6" stroke-linecap="round"/>'; // ear
+  return s;
+}
+
+function cells(n, r){ let s = ''; const pts = [[0,0],[1,0],[-1,0],[.5,.86],[-.5,.86],[.5,-.86],[-.5,-.86],[0,1.7]]; for (let i = 0; i < Math.min(n, pts.length); i++) s += '<circle cx="' + r1(pts[i][0] * r * 1.9) + '" cy="' + r1(pts[i][1] * r * 1.9) + '" r="' + r1(r) + '" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="' + r1(r * .18) + '"/>'; return s; }
+function egg(r){ let s = '<circle r="' + r1(r * 1.45) + '" fill="var(--lav-soft)" stroke="var(--lav)" stroke-width="' + r1(r * .08) + '" stroke-dasharray="' + r1(r * .25) + ' ' + r1(r * .2) + '"/><circle r="' + r1(r) + '" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="' + r1(r * .08) + '"/><circle r="' + r1(r * .32) + '" fill="var(--placenta)" opacity=".6"/>'; return s; }
+function sperm(x, y, a, sc){ return '<g transform="translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + a + ') scale(' + sc + ')"><path d="M-30 0 q6 -5 12 0 t12 0 t10 0" fill="none" stroke="var(--ink-2)" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="4" cy="0" rx="5" ry="3.4" fill="var(--lav)"/></g>'; }
+
+function babyAt(w, cx, cy, len, rot){ // len = px for 100 local units
+  const sc = len / 100;
+  if (w <= 2) return '<g transform="translate(' + r1(cx) + ' ' + r1(cy) + ')">' + egg(len * .14) + (w === 2 ? sperm(-len * .42, -len * .12, 10, len / 160) + sperm(-len * .38, len * .2, -18, len / 170) + sperm(-len * .5, len * .04, 4, len / 150) : '') + '</g>';
+  if (w === 3) return '<g transform="translate(' + r1(cx) + ' ' + r1(cy) + ')">' + cells(8, len * .07) + '</g>';
+  if (w === 4) return '<g transform="translate(' + r1(cx) + ' ' + r1(cy) + ')"><circle r="' + r1(len * .42) + '" fill="var(--fluid)" stroke="var(--womb-line)" stroke-width="' + r1(Math.max(1, len * .015)) + '"/><ellipse rx="' + r1(len * .12) + '" ry="' + r1(len * .07) + '" fill="var(--baby)" stroke="var(--baby-line)" stroke-width="' + r1(Math.max(.6, len * .01)) + '"/><circle cx="' + r1(len * .2) + '" cy="' + r1(len * .14) + '" r="' + r1(len * .08) + '" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="' + r1(Math.max(.6, len * .01)) + '"/></g>';
+  const inner = w <= 9 ? embryo(w) : fetus(w);
+  const off = w <= 9 ? 'translate(-12 3)' : 'translate(-5 -2)'; // centre the drawing on its own middle
+  return '<g transform="translate(' + r1(cx) + ' ' + r1(cy) + ') rotate(' + r1(rot) + ') scale(' + r1(sc * 100) / 100 + ')"><g transform="' + off + '">' + inner + '</g></g>';
+}
+
+function scene(w){
+  const W = wk(w);
+  const bump = lerpT(BUMP, w), ury = lerpT(URY, w);
+  const front = 146 + bump - 5, back = 108;
+  const urx = Math.min(ury * 0.9, (front - back) / 2), ux = front - urx, uy = 272 - ury;
+  const apexY = Math.max(200, Math.min(252, uy + 2));
+  const br = Math.min(7, w / 6);
+  const U = [148, 160], P = [146, 266], A = [148 + bump, apexY];
+  const bodyD = 'M118 84 C110 92 99 99 96 110 C91 128 92 152 94 172 C96 192 104 206 101 224 C98 240 88 252 89 274 C90 294 98 314 100 342 L158 342 C156 318 150 292 ' + P[0] + ' ' + P[1] +
+    ' C' + r1(P[0] + bump * .25) + ' ' + (P[1] - 6) + ' ' + r1(A[0]) + ' ' + r1(A[1] + (P[1] - A[1]) * .55) + ' ' + r1(A[0]) + ' ' + r1(A[1]) +
+    ' C' + r1(A[0]) + ' ' + r1(A[1] - (A[1] - U[1]) * .55) + ' ' + r1(U[0] + bump * .3) + ' ' + (U[1] + 6) + ' ' + U[0] + ' ' + U[1] +
+    ' C' + r1(157 + br * .4) + ' 151 ' + r1(166 + br) + ' 141 ' + r1(162 + br) + ' 128 C' + r1(158 + br * .5) + ' 116 145 110 140 100 L136 84 Z';
+  // baby placement
+  const rot = rotOf(w);
+  let bx = ux + urx * 0.05, by = uy + ury * 0.04, blen;
+  if (w <= 2) { bx = ux - urx * .45; by = uy - ury * .55; blen = 30; }
+  else if (w === 3) { bx = ux - urx * .2; by = uy - ury * .3; blen = 30; }
+  else if (w === 4) { blen = ury * 1.2; }
+  else if (w <= 9) { blen = Math.min(urx, ury) * 1.05; }
+  else { blen = Math.min(2 * urx, 2 * ury) * 0.72; }
+  // lens
+  const LX = 292, LY = 108, LR = 60;
+  let s = '<svg viewBox="0 0 360 342" role="img" aria-label="' + esc(t('vizAria', w)) + '">';
+  s += '<defs><clipPath id="lensClip"><circle cx="' + LX + '" cy="' + LY + '" r="' + (LR - 2) + '"/></clipPath>' +
+       '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hb);stop-opacity:0"/><stop offset="1" style="stop-color:var(--hb);stop-opacity:1"/></linearGradient></defs>';
+  // mother
+  s += '<path d="M106 112 C94 140 86 168 88 192 C90 214 96 228 102 240" fill="none" stroke="var(--body-2)" stroke-width="15" stroke-linecap="round"/>';
+  s += '<rect x="117" y="70" width="20" height="26" rx="8" fill="var(--body)"/>';
+  s += '<path d="' + bodyD + '" fill="var(--body)"/>';
+  s += '<circle cx="98" cy="40" r="12" fill="var(--hair)"/><circle cx="122" cy="48" r="26" fill="var(--hair)"/><circle cx="128" cy="52" r="24" fill="var(--body)"/>';
+  s += '<path d="M150 44 Q160 55 151 60 Z" fill="var(--body)"/><path d="M134 50 q4 3 8 0" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-linecap="round"/><circle cx="141" cy="61" r="4" fill="var(--pink)" opacity=".45"/>';
+  // womb
+  s += '<ellipse cx="' + r1(ux) + '" cy="' + r1(uy) + '" rx="' + r1(urx) + '" ry="' + r1(ury) + '" fill="var(--fluid)" stroke="var(--womb-line)" stroke-width="2"/>';
+  if (w >= 8) {
+    const pts = []; for (let i = 0; i <= 14; i++) { const a = (198 + 84 * i / 14) * Math.PI / 180; pts.push(r1(ux + (urx - 3) * Math.cos(a)) + ' ' + r1(uy + (ury - 3) * Math.sin(a))); }
+    const pw = Math.max(3, ury * .2);
+    s += '<path d="M' + pts.join(' L') + '" fill="none" stroke="var(--placenta)" stroke-width="' + r1(pw) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    const ma = 240 * Math.PI / 180, mx = ux + (urx - 3 - pw / 2) * Math.cos(ma), my = uy + (ury - 3 - pw / 2) * Math.sin(ma);
+    s += '<path d="M' + r1(mx) + ' ' + r1(my) + ' Q' + r1(ux - urx * .05) + ' ' + r1(uy + ury * .55) + ' ' + r1(bx) + ' ' + r1(by + blen * .08) + '" fill="none" stroke="var(--cord)" stroke-width="' + r1(Math.max(1.2, blen * .045)) + '" stroke-linecap="round"/>';
+  }
+  if (w >= 5 && w <= 11) {
+    const yr = Math.max(1.6, ury * .12); s += '<circle cx="' + r1(ux + urx * .5) + '" cy="' + r1(uy + ury * .42) + '" r="' + r1(yr) + '" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="1"/>';
+  }
+  s += babyAt(w, bx, by, blen, rot);
+  // fade the legs into the card
+  s += '<rect x="60" y="300" width="150" height="44" fill="url(#fade)"/>';
+  // leader + lens
+  const dx = LX - bx, dy = LY - by, dl = Math.hypot(dx, dy) || 1;
+  const ex = LX - dx / dl * LR, ey = LY - dy / dl * LR;
+  const ring = w >= 10 ? blen * .62 : Math.max(9, blen * .6);
+  s += '<circle cx="' + r1(bx) + '" cy="' + r1(by) + '" r="' + r1(ring) + '" fill="none" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".7"/>';
+  s += '<line x1="' + r1(bx + dx / dl * ring) + '" y1="' + r1(by + dy / dl * ring) + '" x2="' + r1(ex) + '" y2="' + r1(ey) + '" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".7"/>';
+  s += '<circle cx="' + LX + '" cy="' + LY + '" r="' + LR + '" fill="var(--fluid)"/>';
+  s += '<g clip-path="url(#lensClip)">';
+  let lensLen;
+  if (w <= 3) lensLen = LR * 1.5; else if (w === 4) lensLen = LR * 1.9; else if (w <= 9) lensLen = LR * 1.12; else lensLen = LR * 1.08;
+  if (w >= 10) s += '<path d="M' + (LX - LR) + ' ' + (LY - LR * .9) + ' Q' + (LX - LR * .3) + ' ' + (LY + LR * .5) + ' ' + r1(LX) + ' ' + r1(LY + lensLen * .08) + '" fill="none" stroke="var(--cord)" stroke-width="5" stroke-linecap="round"/>';
+  s += babyAt(w, LX, LY, lensLen, rot);
+  s += '</g>';
+  s += '<circle cx="' + LX + '" cy="' + LY + '" r="' + LR + '" fill="none" stroke="var(--womb-line)" stroke-width="2.5"/>';
+  // scale bar (only where the drawing's long axis matches the measured length)
+  if (W.len && (W.len.t === 'crl' || W.len.t === 'emb') && w >= 5) {
+    const mm = W.len.v * 10, pxPerMm = lensLen / mm;
+    const cands = [0.5, 1, 2, 5, 10, 20, 50]; let bar = cands[0];
+    for (const c of cands) if (c * pxPerMm <= 46) bar = c;
+    const bpx = bar * pxPerMm, y0 = LY + LR + 16;
+    const lbl = bar < 10 ? nf(bar, 1) + ' mm' : nf(bar / 10, 0) + ' cm';
+    s += '<g font-family="Nunito Sans, system-ui, sans-serif" font-size="11" font-weight="800" fill="var(--ink-2)">' +
+         '<path d="M' + r1(LX - bpx / 2) + ' ' + (y0 - 4) + ' v4 h' + r1(bpx) + ' v-4" fill="none" stroke="var(--ink-2)" stroke-width="1.6"/>' +
+         '<text x="' + LX + '" y="' + (y0 + 13) + '" text-anchor="middle">' + esc(lbl) + ' · ' + esc(t('scale')) + '</text></g>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* fruit icons for size comparisons */
+function fruitIcon(key){
+  const c = D.comparisons[key]; if (!c) return '';
+  const col = c.color, leaf = '#5f9e46', hl = '<circle cx="18" cy="20" r="3.5" fill="#fff" opacity=".35"/>';
+  let s = '';
+  switch (c.shape) {
+    case 'seed': s = '<ellipse cx="24" cy="26" rx="4.5" ry="3.6" fill="' + col + '"/><circle cx="23" cy="25" r="1.2" fill="#fff" opacity=".4"/>'; break;
+    case 'round': s = '<circle cx="24" cy="27" r="' + (key === 'pea' || key === 'grape' ? 10 : 15) + '" fill="' + col + '"/>' + (key === 'coconut' ? '<circle cx="20" cy="22" r="1.5" fill="#3d2616"/><circle cx="26" cy="22" r="1.5" fill="#3d2616"/><circle cx="23" cy="27" r="1.5" fill="#3d2616"/>' : hl + '<path d="M24 13 q1 -4 4 -5" stroke="#6b4a2b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="10" rx="5" ry="2.6" transform="rotate(-25 30 10)" fill="' + leaf + '"/>'); if (key === 'watermelon') s += '<path d="M15 18 q9 9 0 18 M24 12 v30 M33 18 q-9 9 0 18" stroke="#2b6a35" stroke-width="2" fill="none" opacity=".6"/>'; break;
+    case 'berry': s = '<circle cx="24" cy="28" r="13" fill="' + col + '"/>' + [[19,24],[26,23],[30,29],[22,31],[17,30],[25,35],[29,35]].map((p) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="#fff" opacity=".28"/>').join('') + '<path d="M18 15 l6 3 6 -3 -3 5 h-6z" fill="' + leaf + '"/>'; break;
+    case 'heart': s = '<path d="M24 42 C11 33 9 21 15 16 C20 12 24 15 24 18 C24 15 28 12 33 16 C39 21 37 33 24 42 Z" fill="' + col + '"/>' + [[18,22],[24,25],[30,22],[20,30],[28,30],[24,35]].map((p) => '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="1" ry="1.5" fill="#f9e27d"/>').join('') + '<path d="M16 14 l8 4 8 -4 -4 -3 -4 2 -4 -2z" fill="' + leaf + '"/>'; break;
+    case 'drop': s = '<path d="M24 8 C31 8 34 18 36 26 C39 37 33 44 24 44 C15 44 9 37 12 26 C14 18 17 8 24 8 Z" fill="' + col + '"/>' + hl + (key === 'aubergine' ? '<path d="M18 9 q6 -4 12 0 l-6 4z" fill="' + leaf + '"/>' : '<path d="M24 8 v-3" stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"/>'); break;
+    case 'oval': s = '<ellipse cx="24" cy="26" rx="15" ry="12" fill="' + col + '"/>' + hl; break;
+    case 'crown': if (key === 'pineapple') { s = '<path d="M17 12 l3 6 l2 -8 l2 8 l2 -9 l2 9 l3 -6 l-1 8 h-12z" fill="' + leaf + '"/><ellipse cx="24" cy="31" rx="11" ry="13" fill="' + col + '"/><path d="M15 25 l18 12 M15 33 l14 -10 M19 40 l14 -10 M17 22 l16 12" stroke="#8a5a1c" stroke-width="1.2" opacity=".5"/>'; } else { s = '<circle cx="24" cy="28" r="14" fill="' + col + '"/><path d="M19 15 l2 -6 l3 4 l3 -4 l2 6z" fill="' + col + '" stroke="#7d1d2a" stroke-width="1"/>' + hl; } break;
+    case 'box': s = '<path d="M14 18 C14 12 34 12 34 18 C38 26 37 38 30 42 C27 44 21 44 18 42 C11 38 10 26 14 18 Z" fill="' + col + '"/><path d="M24 13 v-6" stroke="' + leaf + '" stroke-width="3" stroke-linecap="round"/>' + hl; break;
+    case 'ribbed': s = '<ellipse cx="24" cy="28" rx="16" ry="13" fill="' + col + '"/><path d="M18 16 q-6 12 0 24 M24 15 v26 M30 16 q6 12 0 24" stroke="#000" stroke-width="1.4" fill="none" opacity=".15"/>' + (key === 'pumpkin' ? '<path d="M24 15 q0 -5 3 -7" stroke="#6b4a2b" stroke-width="3" fill="none" stroke-linecap="round"/>' : '<path d="M17 15 l7 3 7 -3 -4 4 h-6z" fill="' + leaf + '"/>'); break;
+    case 'curve': s = '<path d="M9 28 C17 40 33 39 40 24 C41 21 39 19 37 22 C32 31 21 33 12 25 Z" fill="' + col + '"/><path d="M38 21 l2 -3" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/>'; break;
+    case 'cone': s = '<path d="M29 13 L36 20 L14 41 C12 43 9 41 11 39 Z" fill="' + col + '"/><path d="M31 15 l4 -8 M33 17 l8 -4 M32 16 l7 -7" stroke="' + leaf + '" stroke-width="2.6" stroke-linecap="round"/><path d="M21 27 l3 3 M17 32 l2 2 M26 22 l2 2" stroke="#a5501a" stroke-width="1.2"/>'; break;
+    case 'long': {
+      const two = key === 'leek';
+      s = '<g transform="rotate(-35 24 25)"><rect x="6" y="19" width="36" height="' + (key === 'rhubarb' || key === 'leek' ? 9 : 13) + '" rx="6" fill="' + col + '"/>' + (two ? '<rect x="6" y="19" width="15" height="9" rx="4.5" fill="#eef3df"/>' : '') + (key === 'corn' ? [10,15,20,25,30,35].map((x) => '<path d="M' + x + ' 20 v11" stroke="#d9a524" stroke-width="1.2"/>').join('') + '<path d="M30 20 q10 -4 13 3 q-6 -1 -13 6z" fill="' + leaf + '"/>' : '') + (key === 'courgette' || key === 'cucumber' ? '<path d="M10 23 h28 M10 28 h28" stroke="#fff" stroke-width="1" opacity=".3"/>' : '') + '</g>' + (key === 'rhubarb' ? '<path d="M33 10 q8 -2 10 5 q-6 3 -11 0z" fill="' + leaf + '"/>' : '');
+      break; }
+    case 'leafy': s = (key === 'cauliflower' ? '<path d="M8 32 q16 -10 32 0 q-4 10 -16 10 q-12 0 -16 -10z" fill="' + leaf + '"/>' + [[18,24],[24,21],[30,24],[21,29],[27,29],[24,26],[15,29],[33,29]].map((p) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="' + col + '" stroke="#d8cfb0" stroke-width=".8"/>').join('') : '<circle cx="24" cy="27" r="15" fill="' + col + '"/><path d="M24 13 q-6 14 0 29 M24 27 q-8 -4 -12 -2 M24 27 q8 -4 12 -2 M24 33 q-7 -2 -11 1 M24 33 q7 -2 11 1" stroke="#6f9f55" stroke-width="1.4" fill="none"/>'); break;
+    case 'bunch': s = '<g>' + [-18, 0, 18].map((a) => '<rect x="21" y="9" width="7" height="32" rx="3.5" fill="' + col + '" transform="rotate(' + a + ' 24 41)"/>').join('') + '<path d="M14 12 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" stroke="' + leaf + '" stroke-width="4" fill="none" stroke-linecap="round"/></g>'; break;
+    default: s = '<circle cx="24" cy="27" r="14" fill="' + col + '"/>';
+  }
+  return '<svg class="fruit" viewBox="0 0 48 48" aria-hidden="true">' + s + '</svg>';
+}
+
+/* ---------- views ---------- */
+function viewWeeks(){
+  const seg = '<div class="toolrow"><div class="seg" role="group">' + segBtn('weekMode', 'week', t('byWeek')) + segBtn('weekMode', 'stages', t('byStage')) + '</div></div>';
+  if (S.weekMode === 'stages') return '<div class="weektools">' + seg + '</div>' + viewStages();
+  const w = S.week, W = wk(w), tri = triOf(w), cw = curWeek(), st = stageOf(w), g = gaInfo();
+  const list = []; for (let n = 1; n <= 42; n++) if (!S.tri || triOf(n) === S.tri) list.push(n);
+  const triChips = [0, 1, 2, 3].map((i) => chip('tri', i, i ? t('triName')[i] : t('all'), i ? '<span class="dot" style="background:var(' + ['', '--pink', '--lav', '--mauve'][i] + ')"></span>' : '')).join('');
+  let h = '<div class="weektools">' + seg +
+    '<div class="chips" role="group" aria-label="Trimester">' + triChips + '</div>' +
+    '<div class="strip" id="strip" role="group" aria-label="' + esc(t('navWeeks')) + '">' +
+      list.map((n) => '<button class="wk t' + triOf(n) + (n === w ? ' on' : '') + (n === cw ? ' now' : '') + '" data-act="week" data-v="' + n + '" aria-label="' + esc(t('weekN', n)) + '"' + (n === w ? ' aria-current="true"' : '') + '>' + n + '</button>').join('') +
+    '</div></div>';
+  if (!S.lmp) h += '<button class="nudge" data-act="date">' + IC.cal + '<span>' + esc(t('nudge')) + '</span><b>' + esc(t('nudgeBtn')) + ' →</b></button>';
+  // hero
+  let sub = w + '+0 – ' + w + '+6';
+  if (g) { const a = addDays(g.lmp, w * 7), b = addDays(a, 6); sub += ' · ' + fmtDate(a, {month:'short', day:'numeric'}) + ' – ' + fmtDate(b, {month:'short', day:'numeric'}); }
+  const ms = D.milestones.filter((m) => m.w === w);
+  let lenB, lenS, lenSrc = null;
+  if (W.len) { lenB = fmtLen(W.len.v); lenS = t('lenType')[W.len.t]; lenSrc = W.len.s; }
+  else { lenB = '–'; lenS = w === 41 ? t('noLen41') : t('noLen'); if (w === 41) lenSrc = ['nhs_w41']; }
+  let wtB = '–', wtS = t('noWeight'), wtSrc = null;
+  if (W.wt) {
+    const [p10, p50, p90] = W.wt.p, kgU = p90 >= 1000;
+    wtB = fmtG(p50);
+    wtS = t('wRange', kgU ? nf(p10 / 1000, 2) : nf(p10, 0), kgU ? nf(p90 / 1000, 2) + ' kg' : nf(p90, 0) + ' g');
+    wtSrc = W.wt.s;
+  }
+  else if (w > 40) { wtS = t('noLen41'); wtSrc = ['nhs_w41']; }
+  let cmpB = '<span class="s">' + esc(t('cmpNone')) + '</span>', cmpSrc = null;
+  if (W.cmp) { const c = D.comparisons[W.cmp]; const lenMode = ['leek','rhubarb','celery'].includes(W.cmp); const name = S.lang === 'hu' ? 'egy ' + c.hu : c.en; cmpB = '<div class="cmprow">' + fruitIcon(W.cmp) + '<span class="s">' + esc(lenMode ? t('cmpLen', name) : t('cmpSize', name)) + '</span></div>'; cmpSrc = W.len ? W.len.s : ['nhs_w' + w]; }
+  h += '<div class="weekgrid"><section class="hero t' + tri + '" aria-labelledby="wkTitle">' +
+    '<div class="hero-top"><button class="iconbtn" data-act="week" data-v="' + (w - 1) + '"' + (w <= 1 ? ' disabled' : '') + ' aria-label="' + esc(t('prevWeek')) + '">‹</button>' +
+    '<div class="hero-title"><p class="kicker">' + esc(t('triName')[tri]) + ' · ' + esc(L(st.name)) + '</p><h1 id="wkTitle">' + esc(t('weekN', w)) + '</h1><p class="sub">' + esc(sub) + '</p></div>' +
+    '<button class="iconbtn" data-act="week" data-v="' + (w + 1) + '"' + (w >= 42 ? ' disabled' : '') + ' aria-label="' + esc(t('nextWeek')) + '">›</button></div>' +
+    (ms.length ? '<div class="badges">' + ms.map((m) => '<span class="badge"><i></i>' + esc(L(m)) + srcBtn(m.s) + '</span>').join('') + '</div>' : '') +
+    '<figure class="viz" id="viz">' + scene(w) + '<figcaption>' + esc(t('vizNote')) + '</figcaption></figure>' +
+    '<div class="stats">' +
+      '<div class="stat"><span class="k">' + esc(t('length')) + '</span><b>' + esc(lenB) + '</b><span class="s">' + esc(lenS) + '</span>' + srcBtn(lenSrc) + '</div>' +
+      '<div class="stat"><span class="k">' + esc(t('weight')) + '</span><b>' + esc(wtB) + '</b><span class="s">' + esc(wtS) + '</span>' + srcBtn(wtSrc) + '</div>' +
+      '<div class="stat cmp"><span class="k">' + esc(t('size')) + '</span>' + cmpB.replace('</div>', srcBtn(cmpSrc) + '</div>') + '</div>' +
+    '</div>' +
+    '<div class="prog"><div class="progbar"><span style="width:' + Math.min(100, w / 40 * 100).toFixed(1) + '%"></span></div><div class="progtxt"><span>' + esc(t('progress', Math.min(w, 40))) + '</span><span>' + (g ? esc(t('daysLeft', dayDiff(todayD(), g.edd))) : '') + '</span></div></div>' +
+  '</section>';
+  // detail
+  h += '<div class="detail"><div class="chips" role="group" aria-label="' + esc(t('show')) + '">' +
+    SECTIONS.map((k) => '<button class="chip tog" data-act="sec" data-v="' + k + '" aria-pressed="' + S.sections.includes(k) + '">' + esc(t('secShort')[k]) + '</button>').join('') + '</div>';
+  const on = (k) => S.sections.includes(k);
+  if (on('baby') && W.baby.length) h += '<section class="sec baby"><h2><span class="ic">' + IC.baby + '</span>' + esc(t('secBaby')) + '</h2><ul class="facts">' + W.baby.map(fact).join('') + '</ul></section>';
+  if (on('mom') && W.mom.length) h += '<section class="sec mom"><h2><span class="ic">' + IC.mom + '</span>' + esc(t('secMom')) + '</h2><ul class="facts">' + W.mom.map(fact).join('') + '</ul></section>';
+  if (on('sym')) {
+    const syms = D.symptoms.filter((s) => !isAny(s) && inRanges(s.r, w));
+    h += '<section class="sec"><h2><span class="ic">' + IC.sym + '</span>' + esc(t('secSym')) + '</h2>' + (syms.length ? '<div class="chips wrapc symchips">' + syms.map((s) => '<button class="chip" data-act="gosym" data-v="' + s.id + '">' + esc(L(s.n)) + ' →</button>').join('') + '</div>' : '<p class="muted small">' + esc(t('symNone')) + '</p>') + '</section>';
+  }
+  if (on('tips') && W.tips.length) h += '<section class="sec tips"><h2><span class="ic">' + IC.tips + '</span>' + esc(t('secTips')) + '</h2><ul class="facts">' + W.tips.map(fact).join('') + '</ul></section>';
+  if (on('care')) {
+    const now = D.checkups.filter((c) => !c.any && w >= c.from && w <= c.to);
+    const soon = D.checkups.filter((c) => !c.any && c.from > w && c.from <= w + 2);
+    const item = (c, cls) => '<li class="care-item ' + cls + '"><span class="wkpill">' + esc(t('weeks', c.from, c.to)) + '</span><div><b>' + esc(L(c.n)) + '</b>' + srcBtn(c.s) + '<p>' + esc(L(c.d)) + '</p></div></li>';
+    h += '<section class="sec"><h2><span class="ic">' + IC.checkups + '</span>' + esc(t('secCare')) + '</h2>' +
+      (now.length ? '<p class="sublabel">' + esc(t('dueNow')) + '</p><ul class="care-list">' + now.map((c) => item(c, '')).join('') + '</ul>' : '<p class="muted small" style="margin:8px 0 0">' + esc(t('noneNow')) + '</p>') +
+      (soon.length ? '<p class="sublabel">' + esc(t('dueSoon')) + '</p><ul class="care-list">' + soon.map((c) => item(c, 'soon')).join('') + '</ul>' : '') +
+      '<button class="linkbtn" data-act="nav" data-v="checkups">' + esc(t('allCheckups')) + ' →</button></section>';
+  }
+  if (on('mind')) {
+    const notes = (W.notes || []).slice();
+    const pool = D.mind.filter((m) => m.tri === tri);
+    const tr = D.trimesters[tri - 1];
+    const pick = pool.length ? pool[(w - tr.from) % pool.length] : null;
+    h += '<section class="sec mind"><h2><span class="ic">' + IC.mind + '</span>' + esc(t('secMind')) + '</h2>' +
+      (notes.length ? '<ul class="facts">' + notes.map(fact).join('') + '</ul>' : '') +
+      (pick ? '<div class="mindcard"><h3>' + esc(L(pick.t)) + '</h3><p>' + esc(L(pick.x)) + srcBtn(pick.s) + '</p></div>' : '') +
+      '</section>';
+  }
+  h += '<button class="warnlink" data-act="warn">' + IC.warn + '<span>' + esc(t('whenHelp')) + '</span></button>';
+  h += '</div></div>';
+  return h;
+}
+
+function viewStages(){
+  const cw = curWeek();
+  let h = '<div class="pagehead"><p>' + esc(t('stagesIntro')) + '</p></div>';
+  const msW = new Set(D.milestones.map((m) => m.w));
+  h += '<div class="tl" role="group" aria-label="' + esc(t('navWeeks')) + '">';
+  for (let n = 1; n <= 42; n++) h += '<button class="t' + triOf(n) + (msW.has(n) ? ' ms' : '') + (n === cw ? ' cur' : '') + '" data-act="week" data-v="' + n + '" aria-label="' + esc(t('weekN', n)) + '" title="' + esc(t('weekN', n)) + '"></button>';
+  h += '</div><div class="tllab"><span>' + esc(t('tlStart')) + '</span><span>20</span><span>' + esc(t('tlEnd')) + '</span></div>';
+  h += '<div class="tricards">' + D.trimesters.map((tr) => '<article class="tri t' + tr.id + '"><header><h2>' + esc(L(tr.name)) + '</h2><span class="rng">' + esc(t('weeks', tr.from, tr.to)) + '</span></header><dl>' +
+      '<div><dt>' + esc(t('secBaby')) + '</dt><dd>' + esc(L(tr.baby)) + srcBtn(tr.sb) + '</dd></div>' +
+      '<div><dt>' + esc(t('secMom')) + '</dt><dd>' + esc(L(tr.body)) + srcBtn(tr.sbo) + '</dd></div>' +
+      '<div><dt>' + esc(t('secMind')) + '</dt><dd>' + esc(L(tr.mind)) + srcBtn(tr.sm) + '</dd></div>' +
+      '<div><dt>' + esc(t('secCare')) + '</dt><dd>' + esc(L(tr.care)) + srcBtn(tr.sc) + '</dd></div>' +
+      '</dl><button class="btn" data-act="week" data-v="' + tr.from + '">' + esc(t('openWeeks')) + ' →</button></article>').join('') + '</div>';
+  h += '<section class="block"><h2>' + esc(t('devStages')) + '</h2><ol class="stagelist">' + D.stages.map((s) => '<li><span class="wkpill">' + esc(t('weeks', s.from, s.to)) + '</span><div><b>' + esc(L(s.name)) + '</b>' + esc(L(s.desc)) + srcBtn(s.s) + '</div></li>').join('') + '</ol></section>';
+  h += '<section class="block"><h2>' + esc(t('milestones')) + '</h2><ul class="mslist">' + D.milestones.map((m) => '<li><button data-act="week" data-v="' + m.w + '"><span class="wkpill">' + esc(t('weekN', m.w)) + '</span><span>' + esc(L(m)) + '</span></button></li>').join('') + '</ul></section>';
+  h += '<section class="block"><h2>' + esc(t('mindTitle')) + '</h2><div class="acc">' + [1, 2, 3].map((tr) => D.mind.filter((m) => m.tri === tr).map((m) => '<details class="card"><summary><span class="wkpill">' + esc(t('triShort')[tr]) + '</span><h3>' + esc(L(m.t)) + '</h3>' + IC.chev + '</summary><div class="cardbody"><p>' + esc(L(m.x)) + srcBtn(m.s) + '</p></div></details>').join('')).join('') + '</div></section>';
+  return h;
+}
+
+function alertBox(){
+  const n = D.warnings.length, lim = S.warnAll ? n : 5;
+  return '<section class="alert" aria-labelledby="alertT"><h2 id="alertT">' + IC.warn + esc(t('getHelpNow')) + '</h2><ul>' +
+    D.warnings.slice(0, lim).map((x) => '<li>' + esc(L(x)) + srcBtn(x.s) + '</li>').join('') + '</ul>' +
+    '<button class="linkbtn" data-act="warnall">' + esc(S.warnAll ? t('showLess') : t('showAll', n)) + '</button>' +
+    '<p class="call">' + esc(t('call112')) + '</p></section>';
+}
+
+function viewSymptoms(){
+  let list = D.symptoms.slice();
+  if (S.symTri) { const tr = D.trimesters[S.symTri - 1]; list = list.filter((s) => s.r.some(([a, b]) => a <= tr.to && b >= tr.from)); }
+  if (S.symNow) list = list.filter((s) => inRanges(s.r, S.week));
+  if (S.symQ.trim()) { const q = norm(S.symQ.trim()); list = list.filter((s) => norm(L(s.n) + ' ' + L(s.why) + ' ' + s.help.map(L).join(' ')).includes(q)); }
+  if (S.symSort === 'abc') list.sort((a, b) => L(a.n).localeCompare(L(b.n), loc()));
+  else list.sort((a, b) => (isAny(a) - isAny(b)) || (a.r[0][0] - b.r[0][0]));
+  let h = '<div class="pagehead"><h1>' + esc(t('navSym')) + '</h1><p>' + esc(t('symIntro')) + '</p></div>' + alertBox();
+  h += '<div class="controls"><div class="searchrow"><input class="input" id="symQ" type="search" data-model="symQ" placeholder="' + esc(t('search')) + '" value="' + esc(S.symQ) + '" aria-label="' + esc(t('search')) + '">' +
+    '<select class="input" id="symSort" data-model="symSort" aria-label="Sort"><option value="time"' + (S.symSort === 'time' ? ' selected' : '') + '>' + esc(t('sortTime')) + '</option><option value="abc"' + (S.symSort === 'abc' ? ' selected' : '') + '>' + esc(t('sortAbc')) + '</option></select></div>' +
+    '<div class="chips">' + [0, 1, 2, 3].map((i) => chip('symTri', i, i ? t('triName')[i] : t('all'))).join('') +
+    '<button class="chip" data-act="symnow" aria-pressed="' + S.symNow + '">' + esc(t('onlyWeek', S.week)) + '</button></div></div>';
+  if (!list.length) return h + '<p class="empty">' + esc(t('noRes')) + '</p>';
+  h += '<div class="acc">' + list.map((s) => '<details class="card" id="sym-' + s.id + '"' + (S.openSym === s.id ? ' open' : '') + '><summary><h3>' + esc(L(s.n)) + '</h3><span class="rng">' + esc(symRangeTxt(s)) + '</span>' + IC.chev + '</summary><div class="cardbody">' +
+    '<h4>' + esc(t('why')) + '</h4><p>' + esc(L(s.why)) + srcBtn(s.ws) + '</p>' +
+    '<h4>' + esc(t('helpT')) + '</h4>' + (s.help.length ? '<ul>' + s.help.map(fact).join('') + '</ul>' : '<p class="muted small">' + esc(t('noHelp')) + '</p>') +
+    (s.red.length ? '<div class="redbox"><h4>' + esc(t('redT')) + '</h4><ul class="red">' + s.red.map(fact).join('') + '</ul></div>' : '') +
+    '</div></details>').join('') + '</div>';
+  return h;
+}
+
+function viewFood(){
+  const F = D.food;
+  let h = '<div class="pagehead"><h1>' + esc(t('navFood')) + '</h1><p>' + esc(t('foodIntro')) + '</p></div>';
+  h += '<div class="controls"><div class="seg" role="group">' + segBtn('foodTab', 'eat', t('tabEat')) + segBtn('foodTab', 'nut', t('tabNut')) + segBtn('foodTab', 'avoid', t('tabAvoid')) + segBtn('foodTab', 'weight', t('tabWeight')) + '</div></div>';
+  if (S.foodTab === 'eat') {
+    h += '<p class="energy">' + esc(L(F.energy)) + srcBtn(F.energy.s) + '</p><div class="groups">' + F.groups.map((g) => '<article class="gcard"><h3>' + esc(L(g.n)) + '</h3><span class="amt">' + esc(L(g.amt)) + '</span><p>' + esc(L(g.why)) + '</p><p class="muted small"><b>' + esc(t('examples')) + ':</b> ' + esc(L(g.ex)) + srcBtn(g.s) + '</p></article>').join('') + '</div>';
+  } else if (S.foodTab === 'nut') {
+    let list = F.nutrients.slice();
+    if (S.nutF !== 'all') list = list.filter((n) => S.nutF === 'no' ? (n.supp === 'no' || n.supp === 'vegan') : n.supp === S.nutF);
+    h += '<div class="chips" style="margin-bottom:12px">' + ['all', 'yes', 'doctor', 'no'].map((k) => chip('nutF', k, t('nutF')[k])).join('') + '</div>';
+    h += '<div class="acc">' + list.map((n) => '<details class="card nut"><summary><h3>' + esc(L(n.n)) + '</h3><span class="supp ' + n.supp + '">' + esc(t('supp')[n.supp]) + '</span>' + IC.chev + '</summary><div class="cardbody">' +
+      '<p class="dose">' + esc(L(n.dose)) + '</p><p>' + esc(L(n.why)) + '</p><h4>' + esc(t('foodsOf')) + '</h4><p>' + esc(L(n.food)) + '</p>' + (n.note ? '<p class="muted small">' + esc(L(n.note)) + '</p>' : '') + '<div>' + srcBtn(n.s) + '</div></div></details>').join('') + '</div>';
+  } else if (S.foodTab === 'avoid') {
+    const order = {avoid: 0, careful: 1, limit: 2, ok: 3};
+    const counts = {avoid: 0, careful: 0, limit: 0, ok: 0}; F.items.forEach((i) => counts[i.v]++);
+    let list = F.items.slice();
+    if (S.foodV !== 'all') list = list.filter((i) => i.v === S.foodV);
+    if (S.foodQ.trim()) { const q = norm(S.foodQ.trim()); list = list.filter((i) => norm(L(i.n) + ' ' + L(i.why)).includes(q)); }
+    list.sort((a, b) => S.foodSort === 'abc' ? L(a.n).localeCompare(L(b.n), loc()) : (order[a.v] - order[b.v]));
+    h += '<div class="controls"><div class="searchrow"><input class="input" id="foodQ" type="search" data-model="foodQ" placeholder="' + esc(t('search')) + '" value="' + esc(S.foodQ) + '" aria-label="' + esc(t('search')) + '">' +
+      '<select class="input" id="foodSort" data-model="foodSort" aria-label="Sort"><option value="v"' + (S.foodSort === 'v' ? ' selected' : '') + '>' + esc(t('sortV')) + '</option><option value="abc"' + (S.foodSort === 'abc' ? ' selected' : '') + '>' + esc(t('sortAbc')) + '</option></select></div>' +
+      '<div class="chips">' + chip('foodV', 'all', t('all'), '') + ['avoid', 'careful', 'limit', 'ok'].map((k) => chip('foodV', k, t('v')[k], '<span class="dot v-' + k + '"></span>').replace('</button>', ' <span class="n">' + counts[k] + '</span></button>')).join('') + '</div></div>';
+    h += list.length ? '<ul class="vlist">' + list.map((i) => '<li class="vitem"><span class="vpill v-' + i.v + '">' + esc(t('vLong')[i.v]) + '</span><b>' + esc(L(i.n)) + '</b><p>' + esc(L(i.why)) + srcBtn(i.s) + '</p></li>').join('') + '</ul>' : '<p class="empty">' + esc(t('noRes')) + '</p>';
+    h += '<section class="sec" style="margin-top:16px"><h2>' + esc(t('hygiene')) + '</h2><ul class="facts">' + F.hygiene.map(fact).join('') + '</ul></section>';
+  } else {
+    const hcm = parseFloat(String(S.bmiH).replace(',', '.')), kg = parseFloat(String(S.bmiW).replace(',', '.'));
+    const bmi = hcm > 100 && hcm < 230 && kg > 30 && kg < 250 ? kg / Math.pow(hcm / 100, 2) : null;
+    h += '<section class="sec"><h2>' + esc(t('bmiT')) + '</h2><p class="muted small" style="margin:6px 0 0">' + esc(t('bmiHint')) + '</p>' +
+      '<div class="bmi"><label class="field">' + esc(t('bmiH')) + '<input class="input" id="bmiH" inputmode="decimal" data-model="bmiH" value="' + esc(S.bmiH) + '"></label><label class="field">' + esc(t('bmiW')) + '<input class="input" id="bmiW" inputmode="decimal" data-model="bmiW" value="' + esc(S.bmiW) + '"></label></div>' +
+      (bmi ? '<p class="bmiout">' + esc(t('bmiOut', nf(bmi, 1))) + '</p>' : '') +
+      '<div class="tablewrap"><table class="wt"><thead><tr><th>' + esc(t('bmiCol')) + '</th><th>' + esc(t('catCol')) + '</th><th>' + esc(t('gainCol')) + '</th></tr></thead><tbody>' +
+      F.weight.rows.map((r) => '<tr' + (bmi && bmi >= r.min && bmi < r.max ? ' class="hl"' : '') + '><td>' + esc(S.lang === 'hu' ? r.bmi : r.bmi.replace(/,/g, '.')) + '</td><td>' + esc(L(r.c)) + '</td><td>' + nf(r.g[0], 1) + '–' + nf(r.g[1], 1) + ' ' + esc(t('kg')) + '</td></tr>').join('') +
+      '</tbody></table></div><p class="muted small" style="margin:10px 0 0">' + esc(L(F.weight.note)) + srcBtn(F.weight.ns) + '</p></section>';
+  }
+  return h;
+}
+
+function viewTodo(){
+  let list = D.dos.slice();
+  if (S.todoT !== 'all') list = list.filter((d) => d.t === S.todoT);
+  if (S.todoC !== 'all') list = list.filter((d) => d.c === S.todoC);
+  if (S.todoTri) list = list.filter((d) => d.tri.includes(S.todoTri));
+  if (S.todoQ.trim()) { const q = norm(S.todoQ.trim()); list = list.filter((d) => norm(L(d)).includes(q)); }
+  const cats = Object.keys(T.hu.cats).filter((c) => D.dos.some((d) => d.c === c));
+  let h = '<div class="pagehead"><h1>' + esc(t('navTodo')) + '</h1><p>' + esc(t('todoIntro')) + '</p></div>';
+  h += '<div class="controls"><input class="input" id="todoQ" type="search" data-model="todoQ" placeholder="' + esc(t('search')) + '" value="' + esc(S.todoQ) + '" aria-label="' + esc(t('search')) + '">' +
+    '<div class="chips">' + chip('todoT', 'all', t('all')) + chip('todoT', 'do', '✓ ' + t('tDo')) + chip('todoT', 'dont', '✕ ' + t('tDont')) + '<span style="width:8px;flex:none"></span>' + [1, 2, 3].map((i) => chip('todoTri', i, t('triName')[i])).join('') + (S.todoTri ? chip('todoTri', 0, '× ' + t('all')) : '') + '</div>' +
+    '<div class="chips">' + chip('todoC', 'all', t('all')) + cats.map((c) => chip('todoC', c, t('cats')[c])).join('') + '</div></div>';
+  if (!list.length) return h + '<p class="empty">' + esc(t('noRes')) + '</p>';
+  h += '<ul class="todo">' + list.map((d) => '<li class="' + d.t + '"><span class="mk" aria-label="' + esc(d.t === 'do' ? t('tDo') : t('tDont')) + '">' + (d.t === 'do' ? '✓' : '✕') + '</span><div>' + esc(L(d)) + srcBtn(d.s) +
+    '<div class="meta"><span class="tag">' + esc(t('cats')[d.c]) + '</span>' + (d.tri.length < 3 ? d.tri.map((x) => '<span class="tag">' + esc(t('triName')[x]) + '</span>').join('') : '') + '</div></div></li>').join('') + '</ul>';
+  return h;
+}
+
+function viewCheckups(){
+  const g = gaInfo(), cw = curWeek();
+  let list = D.checkups.slice().sort((a, b) => (b.any ? 1 : 0) - (a.any ? 1 : 0) || a.from - b.from || a.to - b.to);
+  if (S.ckType !== 'all') list = list.filter((c) => c.type === S.ckType);
+  const types = ['all', 'us', 'lab', 'ctg', 'vacc', 'visit', 'admin'];
+  let h = '<div class="pagehead"><h1>' + esc(t('checkups')) + '</h1><p>' + esc(t('ckIntro')) + srcBtn(['hu_decree', 'hu_vacc_se']) + '</p></div>';
+  h += '<div class="controls"><div class="chips">' + types.map((k) => chip('ckType', k, t('ck')[k])).join('') + '</div></div>';
+  h += '<ul class="cklist">' + list.map((c) => {
+    let dates = '', cls = '';
+    if (g && !c.any) { const a = addDays(g.lmp, c.from * 7), b = addDays(g.lmp, c.to * 7 + 6); dates = '<span class="dates">' + esc(fmtDate(a) + ' – ' + fmtDate(b)) + '</span>'; }
+    if (cw && !c.any) { if (cw > c.to) cls = ' past'; else if (cw >= c.from) cls = ' cur'; }
+    return '<li class="ck' + cls + '"><span class="wkpill">' + esc(c.any ? t('anyWeek') : t('weeks', c.from, c.to)) + '</span><span class="ty">' + esc(t('ck')[c.type]) + '</span><div><b>' + esc(L(c.n)) + '</b>' + srcBtn(c.s) + '</div><p>' + esc(L(c.d)) + '</p>' + dates + '</li>';
+  }).join('') + '</ul>';
+  return h;
+}
+
+function viewBooks(){
+  let list = D.books.slice();
+  if (S.bookLang !== 'all') list = list.filter((b) => b.lang === S.bookLang);
+  if (S.bookAud !== 'all') list = list.filter((b) => b.aud === S.bookAud);
+  let h = '<div class="pagehead"><h1>' + esc(t('books')) + '</h1><p>' + esc(t('booksIntro')) + '</p></div>';
+  h += '<div class="controls"><div class="chips">' + ['all', 'hu', 'en'].map((k) => chip('bookLang', k, t('lng')[k])).join('') + '<span style="width:8px;flex:none"></span>' + ['parents', 'pro'].map((k) => chip('bookAud', k, t('aud')[k])).join('') + (S.bookAud !== 'all' ? chip('bookAud', 'all', '× ' + t('all')) : '') + '</div></div>';
+  if (!list.length) return h + '<p class="empty">' + esc(t('noRes')) + '</p>';
+  h += '<div class="books">' + list.map((b) => '<article class="book"><h3>' + esc(b.title) + '</h3><span class="by">' + esc(b.authors) + '</span><span class="cred">' + esc(L(b.cred)) + '</span><p>' + esc(L(b.why)) + '</p>' +
+    '<span class="meta">' + esc([b.pub, b.year, b.isbn ? t('isbn') + ' ' + b.isbn : '', t('lng')[b.lang], t('aud')[b.aud]].filter(Boolean).join(' · ')) + '</span>' +
+    '<a class="btn ghost" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('look')) + '</a></article>').join('') + '</div>';
+  return h;
+}
+
+function srcMeta(src){
+  const parts = [];
+  if (src.date && src.dt) parts.push(t('dt')[src.dt] + ': ' + src.date);
+  parts.push(src.lang === 'hu' ? 'HU' : 'EN');
+  return parts.join(' · ');
+}
+function viewSources(){
+  const ids = Object.keys(D.sources);
+  let list = ids.map((id) => Object.assign({id}, D.sources[id]));
+  if (S.srcLang !== 'all') list = list.filter((s) => s.lang === S.srcLang);
+  if (S.srcKind !== 'all') list = list.filter((s) => s.kind === S.srcKind);
+  if (S.srcQ.trim()) { const q = norm(S.srcQ.trim()); list = list.filter((s) => norm(s.org + ' ' + s.title).includes(q)); }
+  list.sort((a, b) => (D.cites[b.id] || 0) - (D.cites[a.id] || 0) || a.org.localeCompare(b.org) || a.title.localeCompare(b.title, 'en', {numeric: true}));
+  const kinds = ['all'].concat(Object.keys(T.hu.kinds).filter((k) => k !== 'all' && ids.some((id) => D.sources[id].kind === k)));
+  let h = '<div class="pagehead"><h1>' + esc(t('sources')) + '</h1><p>' + esc(t('srcIntro', ids.length)) + ' ' + esc(t('checked', fmtDate(parseISO(D.meta.checked), {year:'numeric', month:'long', day:'numeric'}))) + '</p></div>';
+  h += '<div class="controls"><input class="input" id="srcQ" type="search" data-model="srcQ" placeholder="' + esc(t('search')) + '" value="' + esc(S.srcQ) + '" aria-label="' + esc(t('search')) + '">' +
+    '<div class="chips">' + ['all', 'hu', 'en'].map((k) => chip('srcLang', k, t('lng')[k])).join('') + '</div>' +
+    '<div class="chips">' + kinds.map((k) => chip('srcKind', k, t('kinds')[k])).join('') + '</div></div>';
+  if (!list.length) return h + '<p class="empty">' + esc(t('noRes')) + '</p>';
+  h += '<ul class="srclist">' + list.map((s) => '<li class="srcitem"><span class="org">' + esc(s.org) + '</span><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + ' ↗</a><span class="meta"><span class="tag">' + esc(t('kinds')[s.kind] || s.kind) + '</span>' + esc(srcMeta(s)) + ' · ' + esc(t('cited', D.cites[s.id] || 0)) + '</span></li>').join('') + '</ul>';
+  return h;
+}
+
+const ABOUT = {
+hu: [
+ ['Fontos', 'Ez az alkalmazás tájékoztató jellegű, nem helyettesíti az orvosi vizsgálatot és tanácsot. Kérdéseiddel fordulj szülész-nőgyógyászodhoz, védőnődhöz vagy háziorvosodhoz. Vészhelyzetben hívd a 112-t.', null],
+ ['Hogyan számoljuk a heteket?', 'A várandósság korát az utolsó menstruáció első napjától számoljuk; egy átlagos várandósság 40 hét (280 nap), a kiírt nap e nap + 280 nap. A „12+3” jelölés 12 betöltött hetet és 3 napot jelent; a „12. hét” oldal a 12+0 és 12+6 közötti napokra vonatkozik.', ['acog_fetus']],
+ ['Trimeszterek', 'Az amerikai szülész-nőgyógyász kollégium (ACOG) beosztását követjük: 1–13., 14–27. és a 28. héttől. Az NHS a 13. hetet már a második trimeszterhez sorolja, ezért a források között egy hét eltérés lehet.', ['acog_fetus', 'nhs_wk']],
+ ['Méretek és súly', 'A hosszadatok az NHS hétről hétre útmutatójából valók: a 19. hétig fejtető–far, a 20. héttől fejtető–sarok hosszt mutatnak, ezért ugrik meg a szám. A súly a WHO magzati növekedési táblázatának mediánja (14–40. hét), mellette a 10–90. percentilis. A gyümölcsös összehasonlítás csak szemléltetés, az ábra pedig nem méretarányos.', ['nhs_wk', 'who_efw']],
+ ['Milyen forrásokat használtunk?', 'Orvosok által írt vagy orvosilag lektorált anyagokat: orvosi szakmai testületek (ACOG), hivatalos egészségügyi szolgálatok (NHS, CDC, ECDC), a WHO kutatása, a Cleveland Clinic, a Semmelweis Egyetem, a magyar várandósgondozási rendelet, a táplálkozásnál a Magyar Dietetikusok Országos Szövetsége, a lelki témáknál az ANYA-füzet. Fórumokat és nem szakértő szerzők könyveit nem használtuk. Minden állítás mellett megtalálod a forrást.', null],
+ ['Adataid', 'A dátumot, a nyelvet és a beállításokat csak a böngésződ tárolja ezen az eszközön; semmi nem kerül el sehova.', null]
+],
+en: [
+ ['Important', 'This app is for information only and does not replace medical care or advice. Ask your obstetrician, health visitor or family doctor about anything that worries you. In an emergency call 112.', null],
+ ['How weeks are counted', 'Pregnancy is dated from the first day of your last period; an average pregnancy lasts 40 weeks (280 days), so the due date is that day plus 280 days. "12+3" means 12 completed weeks and 3 days; the "Week 12" page covers 12+0 to 12+6.', ['acog_fetus']],
+ ['Trimesters', 'We follow the American College of Obstetricians and Gynecologists: weeks 1–13, 14–27 and 28 onwards. The NHS counts week 13 as part of the second trimester, so sources can differ by a week.', ['acog_fetus', 'nhs_wk']],
+ ['Size and weight', 'Lengths come from the NHS week-by-week guide: crown to rump until week 19 and crown to heel from week 20, which is why the number jumps. Weight is the median of the WHO fetal growth chart (weeks 14–40), with the 10th–90th centile range. Fruit comparisons are only illustrations, and the drawing is not to scale.', ['nhs_wk', 'who_efw']],
+ ['Which sources we used', 'Material written or medically reviewed by doctors: medical societies (ACOG), official health services (NHS, CDC, ECDC), WHO research, Cleveland Clinic, Semmelweis University, the Hungarian prenatal care decree, the Hungarian Dietetic Association for nutrition and the ANYA-füzet booklet for the emotional side. No forums and no books by non-experts. Every statement shows its source.', null],
+ ['Your data', 'Your date, language and settings are stored only in your browser on this device; nothing is sent anywhere.', null]
+]};
+function viewAbout(){
+  return '<div class="pagehead"><h1>' + esc(t('about')) + '</h1></div><div class="prose">' + ABOUT[S.lang].map(([h, p, s]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + srcBtn(s) + '</p>').join('') + '</div>';
+}
+function viewMore(){
+  const items = [['checkups', IC.checkups], ['books', IC.books], ['sources', IC.sources], ['about', IC.about]];
+  return '<div class="pagehead"><h1>' + esc(t('navMore')) + '</h1><p>' + esc(t('moreIntro')) + '</p></div><ul class="morelist">' + items.map(([k, ic]) => '<li><button data-act="nav" data-v="' + k + '">' + ic + '<div><b>' + esc(t(k)) + '</b><span>' + esc(t('more')[k]) + '</span></div></button></li>').join('') + '</ul>' +
+    (ENC ? '<div class="lockbar"><span>' + esc(t('lockDevText')) + '</span><button class="btn ghost" data-act="lockdev">' + esc(t('lockDev')) + '</button></div>' : '');
+}
+
+/* ---------- password screen (only when the page carries encrypted data) ---------- */
+let ENC = null, LOCKED = false, lockErr = '';
+const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const b64e = (buf) => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+async function keyFromPassword(pw, extractable){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64d(ENC.salt), iterations: ENC.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, extractable, ['decrypt']);
+}
+async function openWith(key){
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64d(ENC.iv)}, key, b64d(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function viewLock(){
+  const can = !!(window.crypto && window.crypto.subtle);
+  return '<section class="lock"><div class="lockcard"><span class="lockic">' + IC.lock + '</span><h1>' + esc(t('lockTitle')) + '</h1><p>' + esc(t('lockText')) + '</p>' +
+    (can ? '<form id="lockForm" novalidate><label class="field" for="pw">' + esc(t('pw')) + '</label>' +
+      '<div class="pwrow"><input class="input" id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>' +
+      '<button type="button" class="chip" data-act="pwshow" aria-pressed="false">' + esc(t('showPw')) + '</button></div>' +
+      '<label class="check"><input type="checkbox" id="remember"> ' + esc(t('remember')) + '</label>' +
+      (lockErr ? '<p class="err" role="alert">' + esc(lockErr) + '</p>' : '') +
+      '<button class="btn red" type="submit" id="unlockBtn">' + esc(t('unlock')) + '</button></form>'
+     : '<p class="err" role="alert">' + esc(t('noCrypto')) + '</p>') +
+    '</div></section>';
+}
+function renderLock(){
+  renderChrome();
+  const old = $('#pw'), val = old ? old.value : '', rem = $('#remember') ? $('#remember').checked : false;
+  $('#main').innerHTML = viewLock();
+  const pw = $('#pw'); if (pw) { pw.value = val; pw.focus(); }
+  const r = $('#remember'); if (r) r.checked = rem;
+}
+async function unlock(){
+  const pwEl = $('#pw'), btn = $('#unlockBtn'); if (!pwEl || !btn) return;
+  const pw = pwEl.value; if (!pw) { pwEl.focus(); return; }
+  const rem = !!($('#remember') && $('#remember').checked);
+  btn.disabled = true; btn.textContent = t('unlocking');
+  let data = null, key = null;
+  try { key = await keyFromPassword(pw, rem); data = await openWith(key); } catch (e) { data = null; }
+  if (!data) { lockErr = t('badPw'); renderLock(); const p = $('#pw'); if (p) p.select(); return; }
+  if (rem) { try { store.set('key', {salt: ENC.salt, k: b64e(await crypto.subtle.exportKey('raw', key))}); } catch (e) {} }
+  lockErr = ''; LOCKED = false; document.documentElement.classList.remove('locked');
+  start(data);
+}
+async function tryRemembered(){
+  const sk = store.get('key', null);
+  if (!sk || sk.salt !== ENC.salt || !window.crypto || !window.crypto.subtle) return null;
+  try { const key = await crypto.subtle.importKey('raw', b64d(sk.k), {name: 'AES-GCM'}, false, ['decrypt']); return await openWith(key); }
+  catch (e) { store.del('key'); return null; }
+}
+
+/* ---------- sheets ---------- */
+let lastFocus = null;
+function openSheet(title, html){
+  lastFocus = document.activeElement;
+  $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html;
+  $('#sheetClose').setAttribute('aria-label', t('close'));
+  $('#sheet').hidden = false; $('#sheetBack').hidden = false; document.body.style.overflow = 'hidden';
+  $('#sheetTitle').focus();
+}
+function closeSheet(){
+  $('#sheet').hidden = true; $('#sheetBack').hidden = true; document.body.style.overflow = '';
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+function openSources(str){
+  const refs = String(str || '').split(',').filter(Boolean);
+  const html = '<ul class="srcsheet">' + refs.map((r) => {
+    const [id, pg] = r.split('@'); const s = D.sources[id]; if (!s) return '';
+    const meta = [pg ? t('page', pg) : '', srcMeta(s)].filter(Boolean).join(' · ');
+    return '<li><span class="org">' + esc(s.org) + '</span><span class="t">' + esc(s.title) + '</span><span class="meta">' + esc(meta) + '</span><a class="btn ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('open')) + '</a></li>';
+  }).join('') + '</ul>';
+  openSheet(t('srcTitle'), html);
+}
+function openWarnings(){ const keep = S.warnAll; S.warnAll = true; const html = alertBox().replace(/<button class="linkbtn" data-act="warnall">.*?<\/button>/, ''); S.warnAll = keep; openSheet(t('whenHelp'), html); }
+function dateSheetHtml(mode, val, msg){
+  const g = gaInfo();
+  let info = '';
+  if (g) {
+    const cw = curWeek();
+    info = '<div class="gabox">' + (g.days >= 0 && g.days < 43 * 7 ? '<b>' + esc(t('gaNow', g.w, g.d)) + '</b><br>' : '<span>' + esc(t('outRange')) + '</span><br>') +
+      '<span>' + esc(t('lmp')) + ': ' + esc(fmtDate(g.lmp)) + ' · ' + esc(t('edd')) + ': ' + esc(fmtDate(g.edd)) + '</span></div>' +
+      '<div class="rowbtns">' + (cw ? '<button class="btn red" data-act="gomine">' + esc(t('goMine')) + '</button>' : '') + '<button class="btn ghost" data-act="cleardate">' + esc(t('clear')) + '</button></div>';
+  }
+  return '<div class="datebox"><div class="radio" role="radiogroup">' +
+    '<label><input type="radio" name="dmode" value="lmp"' + (mode === 'lmp' ? ' checked' : '') + '> ' + esc(t('dateLmp')) + '</label>' +
+    '<label><input type="radio" name="dmode" value="edd"' + (mode === 'edd' ? ' checked' : '') + '> ' + esc(t('dateEdd')) + '</label></div>' +
+    '<label class="field">' + esc(t('dateLabel')) + '<input class="input" type="date" id="dateIn" value="' + esc(val || '') + '"></label>' +
+    (msg ? '<p class="small" style="color:var(--red-ink);margin:0">' + esc(msg) + '</p>' : '') +
+    '<div class="rowbtns"><button class="btn" data-act="savedate">' + esc(t('save')) + '</button></div>' + info +
+    '<p class="muted small" style="margin:0">' + esc(t('dateNote')) + srcBtn(['acog_fetus']) + '</p></div>';
+}
+function openDate(){ const v = S.lmp || ''; openSheet(t('dateTitle'), dateSheetHtml('lmp', v)); }
+
+/* ---------- render ---------- */
+const NAV = [['weeks', 'navWeeks', IC.weeks], ['symptoms', 'navSym', IC.sym], ['food', 'navFood', IC.food], ['todo', 'navTodo', IC.todo], ['more', 'navMore', IC.more]];
+const MORE_VIEWS = ['more', 'checkups', 'books', 'sources', 'about'];
+function renderChrome(){
+  document.documentElement.lang = S.lang;
+  $('#tagline').textContent = t('tagline');
+  const cur = MORE_VIEWS.includes(S.view) ? 'more' : S.view;
+  $('#tabs').setAttribute('aria-label', 'Menu');
+  $('#tabs').innerHTML = NAV.map(([v, k, ic]) => '<button data-act="nav" data-v="' + v + '"' + (cur === v ? ' aria-current="page"' : '') + '>' + ic + '<span>' + esc(t(k)) + '</span></button>').join('');
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.lang)));
+  const g = gaInfo(), db = $('#datebtn');
+  db.innerHTML = IC.cal + '<span>' + esc(g && g.days >= 0 && g.days < 43 * 7 ? g.w + '+' + g.d : t('setDate')) + '</span>';
+  db.classList.toggle('set', !!g);
+  db.setAttribute('aria-label', t('dateTitle'));
+}
+function render(){
+  if (LOCKED) { renderLock(); return; }
+  if (!D) return;
+  const ae = document.activeElement, fid = ae && ae.id, ss = ae && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
+  renderChrome();
+  const V = {weeks: viewWeeks, symptoms: viewSymptoms, food: viewFood, todo: viewTodo, more: viewMore, checkups: viewCheckups, books: viewBooks, sources: viewSources, about: viewAbout}[S.view] || viewWeeks;
+  $('#main').innerHTML = V();
+  if (fid) { const el = document.getElementById(fid); if (el && el !== document.body && $('#main').contains(el)) { el.focus(); if (ss && el.setSelectionRange) { try { el.setSelectionRange(ss[0], ss[1]); } catch (e) {} } } }
+  const strip = $('#strip'), on = strip && strip.querySelector('.on');
+  if (strip && on) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.clientWidth / 2;
+  if (S.view === 'symptoms' && S.openSym) { const el = document.getElementById('sym-' + S.openSym); if (el) { el.scrollIntoView({block: 'start'}); window.scrollBy(0, -120); } S.openSym = null; }
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ['weeks', 'stages', 'symptoms', 'food', 'todo', 'more', 'checkups', 'books', 'sources', 'about'];
+function readHash(){
+  const h = (location.hash || '').slice(1);
+  let m;
+  if ((m = /^week-(\d{1,2})$/.exec(h))) { S.view = 'weeks'; S.weekMode = 'week'; S.week = clampW(+m[1]); return true; }
+  if (h === 'stages') { S.view = 'weeks'; S.weekMode = 'stages'; return true; }
+  if (VIEWS.includes(h)) { S.view = h; if (h === 'weeks') S.weekMode = 'week'; return true; }
+  return false;
+}
+function setHash(h, replace){
+  if (('#' + h) === location.hash) return;
+  if (replace) { try { history.replaceState(null, '', '#' + h); return; } catch (e) {} }
+  location.hash = h;
+}
+function go(view){
+  S.view = view; if (view === 'weeks') S.weekMode = 'week';
+  setHash(view, false); render(); window.scrollTo(0, 0);
+}
+function setWeek(n){
+  S.week = clampW(n); S.view = 'weeks'; S.weekMode = 'week'; store.set('week', S.week);
+  setHash('week-' + S.week, true); render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  switch (act) {
+    case 'nav': if (!$('#sheet').hidden) closeSheet(); go(v); break;
+    case 'week': if (!$('#sheet').hidden) closeSheet(); setWeek(+v); window.scrollTo({top: 0}); break;
+    case 'lang': S.lang = v === 'en' ? 'en' : 'hu'; store.set('lang', S.lang); render(); break;
+    case 'set': {
+      const k = b.dataset.k; let val = v;
+      if (['tri', 'symTri', 'todoTri'].includes(k)) val = +val;
+      S[k] = val;
+      if (k === 'weekMode') setHash(val === 'stages' ? 'stages' : 'week-' + S.week, true);
+      render(); break; }
+    case 'sec': { const i = S.sections.indexOf(v); if (i >= 0) S.sections.splice(i, 1); else S.sections.push(v); S.sections.sort((a, c) => SECTIONS.indexOf(a) - SECTIONS.indexOf(c)); store.set('sections', S.sections); render(); break; }
+    case 'symnow': S.symNow = !S.symNow; render(); break;
+    case 'gosym': S.openSym = v; S.symQ = ''; S.symTri = 0; S.symNow = false; go('symptoms'); break;
+    case 'warnall': S.warnAll = !S.warnAll; render(); break;
+    case 'warn': openWarnings(); break;
+    case 'src': e.preventDefault(); openSources(b.dataset.s); break;
+    case 'date': openDate(); break;
+    case 'close': closeSheet(); break;
+    case 'savedate': {
+      const inp = $('#dateIn'), mode = (document.querySelector('input[name="dmode"]:checked') || {}).value || 'lmp';
+      const d = parseISO(inp && inp.value);
+      if (!d) { $('#sheetBody').innerHTML = dateSheetHtml(mode, inp ? inp.value : '', t('badDate')); break; }
+      const lmp = mode === 'edd' ? addDays(d, -280) : d;
+      S.lmp = isoOf(lmp); store.set('lmp', S.lmp);
+      const cw = curWeek(); if (cw) { S.week = cw; store.set('week', cw); if (S.view === 'weeks' && S.weekMode === 'week') setHash('week-' + cw, true); }
+      render(); $('#sheetBody').innerHTML = dateSheetHtml('lmp', S.lmp); break; }
+    case 'cleardate': S.lmp = null; store.del('lmp'); render(); $('#sheetBody').innerHTML = dateSheetHtml('lmp', ''); break;
+    case 'gomine': { const cw = curWeek(); closeSheet(); if (cw) { setWeek(cw); window.scrollTo({top: 0}); } break; }
+    case 'pwshow': { const p = $('#pw'); if (p) { const show = p.type === 'password'; p.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show)); b.textContent = show ? t('hidePw') : t('showPw'); p.focus(); } break; }
+    case 'lockdev': store.del('key'); location.reload(); break;
+  }
+});
+document.addEventListener('submit', (e) => { if (e.target && e.target.id === 'lockForm') { e.preventDefault(); unlock(); } });
+document.addEventListener('input', (e) => {
+  const el = e.target; if (!el.dataset || !el.dataset.model) return;
+  S[el.dataset.model] = el.value;
+  if (el.dataset.model === 'bmiH' || el.dataset.model === 'bmiW') store.set(el.dataset.model, el.value);
+  render();
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.name === 'dmode') { const inp = $('#dateIn'); if (inp && S.lmp && inp.value) { const l = parseISO(S.lmp); if (l) inp.value = el.value === 'edd' ? isoOf(addDays(l, 280)) : S.lmp; } }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#sheet').hidden) { closeSheet(); return; }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input', 'select', 'textarea'].includes(tag) || !$('#sheet').hidden) return;
+  if (S.view === 'weeks' && S.weekMode === 'week') {
+    if (e.key === 'ArrowRight' && S.week < 42) { setWeek(S.week + 1); }
+    if (e.key === 'ArrowLeft' && S.week > 1) { setWeek(S.week - 1); }
+  }
+});
+let tx = null, ty = null;
+document.addEventListener('touchstart', (e) => { const v = e.target.closest && e.target.closest('#viz'); if (!v) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
+document.addEventListener('touchend', (e) => {
+  if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setWeek(S.week + (dx < 0 ? 1 : -1));
+}, {passive: true});
+window.addEventListener('hashchange', () => { if (!$('#sheet').hidden) closeSheet(); if (readHash()) render(); });
+
+/* ---------- boot ---------- */
+function countCites(){
+  const c = {};
+  (function walk(n, k){
+    if (Array.isArray(n)) { if (/^(s|sb|sbo|sm|sc|ws|ns)$/.test(k || '')) n.forEach((r) => { const id = String(r).split('@')[0]; c[id] = (c[id] || 0) + 1; }); else n.forEach((x) => walk(x)); }
+    else if (n && typeof n === 'object') for (const key of Object.keys(n)) if (key !== 'sources') walk(n[key], key);
+  })(D, '');
+  D.cites = c;
+}
+function start(data){
+  D = data; countCites();
+  if (/[?&]debug\b/.test(location.search)) window.pvisu = {scene: scene, fruitIcon: fruitIcon, S: S};
+  if (!readHash()) { const cw = curWeek(); S.week = cw || clampW(store.get('week', 12)); }
+  render();
+}
+(function load(){
+  if (window.PVISU_DATA) { start(window.PVISU_DATA); return; }
+  if (window.PVISU_ENC) {
+    ENC = window.PVISU_ENC; LOCKED = true; document.documentElement.classList.add('locked'); readHash();
+    tryRemembered().then((data) => {
+      if (data) { LOCKED = false; document.documentElement.classList.remove('locked'); start(data); } else render();
+    });
+    return;
+  }
+  fetch('data.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(() => {
+    $('#main').innerHTML = '<p class="empty">Az adatok nem tölthetők be. / The data could not be loaded.</p>';
+  });
+})();
+})();
+</script>

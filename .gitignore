@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Readable content and plain builds stay on this computer only.
+# The repo holds them encrypted: content.enc.json (sources) and docs/index.html (site).
+/data/
+/data.json
+/index.html
+
+# Source booklet (not for redistribution)
+*.pdf
+
+# Local tooling
+.claude/
+node_modules/
+*.log
