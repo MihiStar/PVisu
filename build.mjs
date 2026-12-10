@@ -111,6 +111,8 @@ const health = read('data/guide-health.json');
 const food = read('data/guide-food.json');
 const care = read('data/guide-care.json');
 const nutrition = read('data/nutrition.json');
+nutrition.meals = read('data/meals.json');
+nutrition.foods = read('data/foods.json').foods;
 
 const data = {
   meta: { checked: '2026-12-10', version: 2 },
@@ -162,13 +164,72 @@ for (const g of nutrition.groups) {
   if (g.kind !== 'free' && !(typeof g.max === 'number')) problems.push(`Nutrition group ${g.id}: max missing`);
   if (!g.portion?.s?.length) problems.push(`Nutrition group ${g.id}: portion without source`);
 }
-nutrition.example.days.forEach((d, i) => {
-  for (const k of Object.keys(d.c)) if (!groupIds.has(k)) problems.push(`Example day ${i + 1}: unknown group "${k}"`);
-  if (d.i.hu.length !== d.i.en.length) problems.push(`Example day ${i + 1}: hu/en ingredient lists differ in length`);
-});
 const nutrientCards = new Set(food.nutrients.map((n) => n.id));
 for (const n of nutrition.nutrients) if (n.ref && !nutrientCards.has(n.ref)) problems.push(`Nutrient ${n.id}: ref "${n.ref}" not found`);
 for (const k of Object.keys(nutrition.nutrientFoods)) if (!nutrition.nutrients.some((n) => n.id === k)) problems.push(`nutrientFoods: unknown nutrient "${k}"`);
+
+// Food table: per-100 g values from USDA FDC, a sourced portion, a known group.
+const foodIds = new Set();
+const NUT_KEYS = ['energy', 'protein', 'fibre', 'folate', 'iron', 'calcium', 'vitc', 'vitd', 'choline', 'dha', 'b12'];
+for (const f of nutrition.foods) {
+  if (foodIds.has(f.id)) problems.push(`Food ${f.id}: duplicate id`);
+  foodIds.add(f.id);
+  if (!groupIds.has(f.grp)) problems.push(`Food ${f.id}: unknown group "${f.grp}"`);
+  if (!f.n?.hu || !f.n?.en) problems.push(`Food ${f.id}: name missing`);
+  if (!(f.p?.g > 0) || !f.p.hu || !f.p.en || !f.p.s?.length) problems.push(`Food ${f.id}: portion incomplete or unsourced`);
+  if (!Number.isInteger(f.fdc) || !f.s?.some((r) => r === 'usda_fdc@' + f.fdc)) problems.push(`Food ${f.id}: FDC id or source link missing`);
+  for (const [k, v] of Object.entries(f.v || {})) if (!NUT_KEYS.includes(k) || typeof v !== 'number' || v < 0) problems.push(`Food ${f.id}: bad value ${k}=${v}`);
+}
+
+// Meal blocks, sample days and sample weeks. Every sample day and week must meet the recommendations it illustrates.
+const M = nutrition.meals, slotIds = new Set(M.slots.map((s) => s.id)), blocks = new Map();
+for (const b of M.blocks) {
+  if (blocks.has(b.id)) problems.push(`Meal block ${b.id}: duplicate id`);
+  blocks.set(b.id, b);
+  if (!b.slots?.length || b.slots.some((s) => !slotIds.has(s))) problems.push(`Meal block ${b.id}: bad slots`);
+  for (const [k, v] of Object.entries(b.c)) if (!groupIds.has(k) || !Number.isInteger(v) || v < 1) problems.push(`Meal block ${b.id}: bad count ${k}=${v}`);
+  for (const t of b.t || []) if (!M.tags[t]) problems.push(`Meal block ${b.id}: unknown tag "${t}"`);
+  if (!b.n?.hu || !b.n?.en || b.i.hu.length !== b.i.en.length) problems.push(`Meal block ${b.id}: text missing or hu/en lists differ`);
+}
+const G = Object.fromEntries(nutrition.groups.map((g) => [g.id, g]));
+const dayTotals = (d) => {
+  const c = {};
+  for (const [slot, id] of Object.entries(d.m)) {
+    const b = blocks.get(id);
+    if (!slotIds.has(slot)) problems.push(`Day ${d.id}: unknown slot "${slot}"`);
+    if (!b) { problems.push(`Day ${d.id}: unknown block "${id}"`); continue; }
+    if (!b.slots.includes(slot)) problems.push(`Day ${d.id}: block ${id} is not meant for slot ${slot}`);
+    for (const [k, v] of Object.entries(b.c)) c[k] = (c[k] || 0) + v;
+  }
+  if (d.fl) c.fluids = d.fl;
+  return c;
+};
+const days = new Map(M.days.map((d) => [d.id, d]));
+for (const d of M.days) {
+  const c = dayTotals(d);
+  for (const g of nutrition.groups) {
+    if (g.per !== 'day' || g.id === 'salt') continue;
+    const v = c[g.id] || 0;
+    if (g.kind === 'target' && (v < g.min || v > g.max)) problems.push(`Day ${d.id}: ${g.id} = ${v}, outside ${g.min}–${g.max}`);
+  }
+}
+for (const w of M.weeks) {
+  if (w.days.length !== 7 || w.days.some((id) => !days.has(id))) { problems.push(`Week ${w.id}: needs 7 known days`); continue; }
+  const c = {}; let oily = 0, avoidHb = 0;
+  for (const id of w.days) {
+    const d = days.get(id);
+    for (const [k, v] of Object.entries(dayTotals(d))) c[k] = (c[k] || 0) + v;
+    for (const bid of Object.values(d.m)) { const b = blocks.get(bid); if (b?.t?.includes('oily')) oily++; if (b?.t?.some((t) => t === 'rich' || t === 'acid')) avoidHb++; }
+  }
+  for (const g of nutrition.groups) {
+    if (g.per !== 'week') continue;
+    const v = c[g.id] || 0;
+    if (g.kind === 'target' && (v < g.min || v > g.max)) problems.push(`Week ${w.id}: ${g.id} = ${v}, outside ${g.min}–${g.max}`);
+    if (g.kind === 'limit' && v > (g.soft ?? g.max)) problems.push(`Week ${w.id}: ${g.id} = ${v}, over the limit`);
+  }
+  if (oily < 1 || oily > 2) problems.push(`Week ${w.id}: ${oily} oily-fish meals (needs 1–2)`);
+  if (w.tri === 3 && avoidHb) problems.push(`Week ${w.id}: ${avoidHb} blocks to avoid with heartburn`);
+}
 
 if (problems.length) { console.error('Data problems:\n - ' + problems.join('\n - ')); process.exit(1); }
 const unused = Object.keys(sources).filter((id) => !seen.has(id));

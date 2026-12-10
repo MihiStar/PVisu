@@ -439,6 +439,58 @@ table.wt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;b
 .lay button:disabled{opacity:.3}
 .hiddenmods{font-size:13px;color:var(--ink-2);margin:4px 0 0}
 .sheet-head .iconbtn.back{font-size:18px}
+/* meals and foods */
+.slots{list-style:none;margin:4px 0 0;padding:0}
+.slot{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .sl,.mealist .sl{font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2);padding-top:3px}
+.slot .sc{min-width:0}
+.slot .sa{display:flex;gap:4px;align-items:center}
+@media (max-width:520px){.slot{grid-template-columns:minmax(0,1fr) auto}.slot .sl{grid-column:1 / -1;padding-top:0}}
+.bn{display:block;font-weight:800;line-height:1.3}
+.bi{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+.cnt{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:2px 8px}
+.btn.sm{padding:6px 10px;min-height:36px;font-size:13.5px}
+.iconbtn.sm{width:36px;height:36px}
+.daysrc{margin:-2px 0 6px}
+.byhand{border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.byhand>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.byhand>summary::-webkit-details-marker{display:none}
+.byhand>summary>span{flex:1;min-width:0}
+.byhand>summary small{display:block;color:var(--ink-2);font-size:12.5px;font-weight:600}
+.byhand[open]>summary .chev{transform:rotate(180deg)}
+.byhand .steps{padding:0 14px 6px;margin:0}
+.mealist{list-style:none;margin:0;padding:0 14px 6px;display:flex;flex-direction:column;gap:10px}
+.mealist li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px}
+.daytot{padding:0 14px 12px;margin-top:4px}
+.warnli{color:var(--warn);font-weight:700}
+.blocks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.blocks li{display:flex;gap:6px;align-items:flex-start}
+.blockcard{flex:1;min-width:0;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
+.blockcard:hover,.blockcard:focus-visible{background:var(--surface-2)}
+.blockcard.cur{border-color:var(--c1);box-shadow:inset 0 0 0 1px var(--c1)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 7px;background:var(--lav-soft);color:var(--ink);margin:0 4px 4px 0}
+.tags .tag{margin:0}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.star{background:var(--c2w);color:var(--ink)}
+.confirmq{font-weight:700;margin:4px 0 0}
+.foodrows{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.foodrow,.foodrows.static li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:8px 6px;color:var(--ink)}
+.foodrow:hover,.foodrow:focus-visible{background:var(--surface-2)}
+.foodrows .fn b{display:block;font-weight:800;font-size:14px}
+.foodrows .fn small{display:block;color:var(--ink-2);font-size:12.5px}
+.fv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fv b{display:block;font-size:14px}
+.fv small{display:block;color:var(--ink-2);font-size:12.5px;font-weight:700}
+.foodrows .track{grid-column:1 / -1;height:8px;border-radius:4px}
+.foodrows .fill{top:0;bottom:0}
+.foodrow .fr{grid-column:1 / -1;font-size:12.5px;color:var(--ink-2)}
+.foodrows.static li.nd{opacity:.7}
+.morebtn{margin-top:6px}
+.morenotes>summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--ink-2);margin:6px 0 2px;padding:4px 0}
+.morenotes>ul{margin-top:4px}
+.focusbox ul+ul{margin-top:4px}
 
 /* password screen (published site only) */
 html.locked .tabs,html.locked #datebtn{display:none}
@@ -505,8 +557,17 @@ const S = {
   lmp: store.get('lmp', null),
   symQ: '', symTri: 0, symSort: 'time', symNow: false, openSym: null, warnAll: false,
   foodTab: 'plan', foodV: 'all', foodQ: '', foodSort: 'v', nutF: 'all',
-  nPer: store.get('nPer', 'week'), nTri: 0, nLayout: store.get('nLayout', null), nFocus: null, armed: null,
-  plan: (() => { const p = store.get('plan', null); return (p && Array.isArray(p.days) && p.days.length === 7) ? p : {v: 1, days: [{}, {}, {}, {}, {}, {}, {}]}; })(),
+  nPer: store.get('nPer', 'week'), nTri: 0, nLayout: store.get('nLayout', null), nFocus: null, armed: null, nWeek: null, nMore: false, pickFilter: 'all', det: {},
+  // Plan: per-day portion counts (the tracked truth), plus the meal blocks chosen per slot and the sample day it came from.
+  plan: (() => {
+    const p = store.get('plan', null), empty = () => [{}, {}, {}, {}, {}, {}, {}];
+    const ok = p && Array.isArray(p.days) && p.days.length === 7;
+    const q = ok ? p : {v: 2, days: empty()};
+    if (!Array.isArray(q.meals) || q.meals.length !== 7) q.meals = empty();
+    if (!Array.isArray(q.src) || q.src.length !== 7) q.src = [null, null, null, null, null, null, null];
+    q.v = 2;
+    return q;
+  })(),
   planDay: (new Date().getDay() + 6) % 7,
   todoT: 'all', todoC: 'all', todoTri: 0, todoQ: '',
   ckType: 'all', bookLang: 'all', bookAud: 'all', srcQ: '', srcLang: 'all', srcKind: 'all',
@@ -572,8 +633,8 @@ hu: {
   tabPlan:'Mennyit?', nPer:{day:'Nap',week:'Hét',month:'Hónap'}, perWord:{day:'naponta',week:'hetente',month:'havonta (30 nap)'},
   planIntroTop:'Ajánlott mennyiségek napra, hétre és hónapra, trimeszterenként – minden szám mellett a forrással. Válts nézetet, és szabd testre, mit mutasson.',
   customize:'Testreszabás', reset:'Alaphelyzet', moveUp:'Feljebb', moveDown:'Lejjebb', layMods:'Modulok', layGroups:'Élelmiszercsoportok', layNuts:'Tápanyagok', hiddenMods:'Rejtett modulok:',
-  mods:{amounts:'Ajánlott mennyiségek',trimester:'Mi változik trimeszterenként?',planner:'Heti tervező',example:'Mintahét',nutrients:'Tápanyagok napra, hétre, hónapra',ingredients:'Ajánlott hozzávalók'},
-  modSub:{amounts:'Élelmiszercsoportonként. A sáv az ajánlott tartomány, a rózsaszín sáv felső határ. Koppints egy sorra a részletekért.',trimester:'Csak azt mutatjuk, amiben a források szerint tényleg különbözik a három trimeszter.',planner:'Jelöld, mit tervezel vagy mit ettél az adott napon; a heti összesítő a hét ajánlásaihoz méri. Csak ezen az eszközön tárolódik.',example:'Alapanyagok, receptek nélkül.',nutrients:'Az EFSA napi referenciaértékeiből; a kiválasztott trimeszterre. Koppints a részletekért.',ingredients:'Válassz tápanyagot, és megmutatjuk, milyen alapanyagokból fedezheted.'},
+  mods:{amounts:'Ajánlott mennyiségek',trimester:'Mi változik trimeszterenként?',planner:'Heti tervező',example:'Mintahetek',nutrients:'Tápanyagok napra, hétre, hónapra',ingredients:'Ajánlott hozzávalók'},
+  modSub:{amounts:'Élelmiszercsoportonként. A sáv az ajánlott tartomány, a rózsaszín sáv felső határ. Koppints egy sorra a részletekért.',trimester:'Csak azt mutatjuk, amiben a források szerint tényleg különbözik a három trimeszter.',planner:'Rakd össze a napokat étkezésekből, vagy tölts be mintanapot; az adagokat kézzel is állíthatod. A heti összesítő a hét ajánlásaihoz méri. Csak ezen az eszközön tárolódik.',example:'Egy alap és trimeszterenként egy mintahét, étkezésekre bontva; alapanyagok, receptek nélkül.',nutrients:'Az EFSA napi referenciaértékeiből; a kiválasztott trimeszterre. Koppints a részletekért.',ingredients:'Mennyit ad egy adag? A sáv azt mutatja, a napi szükséglet (EFSA) hányad részét fedezi.'},
   nGroup:'Élelmiszercsoport', nNutrient:'Tápanyag', calcNote:'A heti és havi értékek a forrásban megadott napi vagy heti ajánlásból számolva (1 hónap = 30 nap).',
   atMost:'legfeljebb', noOwn:'nincs külön mennyiség – fehérjeforrás', avg:'átlagosan',
   units:{portion:'adag',egg:'tojás',glass:'pohár',occasion:'alkalom',handful:'marék',gram:'g'},
@@ -583,7 +644,18 @@ hu: {
   weekTotal:'Heti összesítő', dayTarget:(x)=>'napi cél: '+x, weekTarget:(x)=>'heti cél: '+x, weekLimit:(x)=>'heti határ: '+x, soFar:(x)=>'a héten eddig: '+x, planned:'terv',
   triIn:['','Az első trimeszterben','A második trimeszterben','A harmadik trimeszterben'], toPlanner:'Betöltés a tervezőbe', exRules:'Hogyan állt össze?',
   focusTitle:'Most kiemelten fontos', energyChart:'Többlet energia (kcal/nap)', proteinChart:'Többlet fehérje (g/nap)', oefi:'OEFI (2005, hazai)',
-  onePortion:'Mi számít 1 adagnak?', whyGood:'Miért jó?', triNotes:'Trimeszterenként', huResearch:'Hazai kutatás', otherRecs:'Más ajánlások', ingredients:'Ajánlott hozzávalók', careful:'Figyelj', perTri:'Trimeszterenként (napi)', back:'Vissza', foodSrc:'Élelmiszer-források', suppDose:'Pótlás, adagolás',
+  onePortion:'Mi számít 1 adagnak?', whyGood:'Miért jó?', triNotes:'Trimeszterenként', huResearch:'Hazai kutatás', otherRecs:'Más ajánlások', ingredients:'Ajánlott hozzávalók', careful:'Figyelj', perTri:'Trimeszterenként (napi)', back:'Vissza', foodSrc:'Élelmiszer-források', suppDose:'Pótlás, adagolás', nutLbl:{energy:'Energia',protein:'Fehérje'},
+  weekTotals:'A hét adagjai', moreNotes:(n)=>'+ '+n+' további szempont', loadWeek:'A hét betöltése a tervezőbe', meals:'Étkezések', swap:'Csere', removeMeal:'Kivétel', addMeal:'Hozzáadás', emptySlot:'nincs megadva',
+  pickDay:'Mintanap betöltése', pickWeek:'Mintahét betöltése', clearDay:'Nap törlése', confirmClearDay:'Biztosan törlöd a napot? Koppints újra', byHand:'Adagok kézzel',
+  byHandSub:'Finomhangolás: amit az étkezéseken felül ettél, vagy amit kihagytál.', all:'Mind', current:'jelenlegi', recNow:'most ajánlott',
+  dayLib:'Mintanapok', weekLib:'Mintahetek', libNote:(d)=>'A választott mintanap a '+d.toLowerCase()+' helyére kerül.', weekLibNote:'A választott mintahét a teljes tervező helyére kerül.',
+  confirmReplace:(d,n)=>'Lecseréled a '+d.toLowerCase()+' tervét erre: '+n+'?', confirmReplaceWeek:(n)=>'Lecseréled a teljes heti tervet erre: '+n+'?', yesReplace:'Igen, lecserélem', cancel:'Mégse',
+  basedOn:(n)=>'Mintanap: '+n, edited:'módosítva', mealsOf:(s,d)=>s+' – '+d,
+  ofDaily:'a napi szükségletből', timesDaily:(x)=>x+'× a napi', basis:(v,u)=>'100% = '+v+' '+u+' naponta (EFSA, várandósan)', basisDha:'100% = a napi DHA-többlet felső értéke, 200 mg (EFSA: +100–200 mg)',
+  proteinNote:'A fehérjét grammban mutatjuk: a szükséglet testtömegtől függ.', iodineNote:'Az USDA adatbázisában nincs jódérték, ezért itt a források által ajánlott ételeket soroljuk fel.',
+  showAll:(n)=>'Mind a '+n+' mutatása', showFewer:'Kevesebb', noData:'nincs adat', richIn:'Sokat ad:', perPortion:'1 adag', usdaItem:'USDA-tétel', valuesFor:(x)=>'Az értékek ehhez tartoznak: '+x+'.',
+  srcHighlight:'A források kiemelik:', groupLbl:'Élelmiszercsoport', inPortion:'Egy adagban', valuesNote:'Értékek: USDA FoodData Central (100 g-ra), az adagokra átszámolva.', locId:(p)=>'tétel #'+p,
+  aboutFoodsT:'Hozzávalók és mintahetek', aboutFoods:'Az egy adagra jutó tápanyag-értékek az USDA FoodData Central (SR Legacy) hivatalos adatbázisából valók, mert a hazai OEFI-tápanyagtáblázat (2005) csak energiát, makrotápanyagokat és kalciumot közöl. A folsavnál az élelmiszer saját folsavtartalmát használjuk, mert itthon az élelmiszereket nem dúsítják folsavval. Ahol a hazai élelmiszer nincs benne (pl. túró, trappista), a legközelebbi tételt használjuk, és ezt jelezzük. Az adagok a hazai ajánlásokból valók (OEFI 2005, Okostányér). A mintahetek az OEFI 2005-ös mintaétrendjeinek szerkezetét követik (napi 5 étkezés), de a mai ajánlások szerint: máj és felvágott nélkül. A trimeszteres hetek csak a forrásokban szereplő különbségeket követik.',
   aboutNutT:'Mennyit? – hogyan számolunk', aboutNut:'Az élelmiszercsoportok mennyiségei a hazai Okostányérból (MDOSZ, 2021), az OEFI 2005-ös várandós ajánlásából, valamint az NHS, a WHO és az FDA/EPA ajánlásaiból valók; a tápanyagok napi értékei az EFSA referenciaértékei. Ahol a források eltérnek, mindkettőt mutatjuk, a biztonsági korlátoknál a szigorúbbat követjük. A heti és havi értékek számítottak (1 hónap = 30 nap). Trimeszterenként csak ott térünk el, ahol a forrás ezt kimondja.',
   lockTitle:'Védett tartalom', lockText:'Add meg a jelszót a PVisu megnyitásához.', pw:'Jelszó', remember:'Jegyezze meg ezen az eszközön',
   unlock:'Megnyitás', unlocking:'Feloldás…', badPw:'Hibás jelszó. Próbáld újra.', showPw:'Mutasd', hidePw:'Elrejt',
@@ -646,8 +718,8 @@ en: {
   tabPlan:'How much?', nPer:{day:'Day',week:'Week',month:'Month'}, perWord:{day:'a day',week:'a week',month:'a month (30 days)'},
   planIntroTop:'Recommended amounts per day, week and month, by trimester, with a source beside every number. Switch views and choose what to show.',
   customize:'Customise', reset:'Reset', moveUp:'Move up', moveDown:'Move down', layMods:'Modules', layGroups:'Food groups', layNuts:'Nutrients', hiddenMods:'Hidden modules:',
-  mods:{amounts:'Recommended amounts',trimester:'What changes by trimester?',planner:'Weekly planner',example:'Example week',nutrients:'Nutrients per day, week and month',ingredients:'Suggested ingredients'},
-  modSub:{amounts:'By food group. The band is the recommended range; a pink band is an upper limit. Tap a row for details.',trimester:'Only what the sources say really differs between the three trimesters.',planner:'Mark what you plan or ate each day; the weekly summary compares it with the week’s recommendations. Stored only on this device.',example:'Ingredients, no recipes.',nutrients:'From EFSA’s daily reference values, for the selected trimester. Tap for details.',ingredients:'Pick a nutrient to see which ingredients provide it.'},
+  mods:{amounts:'Recommended amounts',trimester:'What changes by trimester?',planner:'Weekly planner',example:'Sample weeks',nutrients:'Nutrients per day, week and month',ingredients:'Suggested ingredients'},
+  modSub:{amounts:'By food group. The band is the recommended range; a pink band is an upper limit. Tap a row for details.',trimester:'Only what the sources say really differs between the three trimesters.',planner:'Build each day from meals or load a sample day; you can also adjust portions by hand. The weekly summary compares it with the week’s recommendations. Stored only on this device.',example:'A basic week and one for each trimester, split into meals; ingredients, no recipes.',nutrients:'From EFSA’s daily reference values, for the selected trimester. Tap for details.',ingredients:'What does one portion give? The bar shows how much of the daily need (EFSA) it covers.'},
   nGroup:'Food group', nNutrient:'Nutrient', calcNote:'Weekly and monthly figures are calculated from the daily or weekly recommendation in the source (1 month = 30 days).',
   atMost:'at most', noOwn:'no separate amount – a protein source', avg:'on average',
   units:{portion:['portion','portions'],egg:['egg','eggs'],glass:['glass','glasses'],occasion:['time','times'],handful:['handful','handfuls'],gram:['g','g']},
@@ -657,7 +729,18 @@ en: {
   weekTotal:'Weekly summary', dayTarget:(x)=>'daily target: '+x, weekTarget:(x)=>'weekly target: '+x, weekLimit:(x)=>'weekly limit: '+x, soFar:(x)=>'this week so far: '+x, planned:'planned',
   triIn:['','In the first trimester','In the second trimester','In the third trimester'], toPlanner:'Load into the planner', exRules:'How it was put together',
   focusTitle:'In focus now', energyChart:'Extra energy (kcal a day)', proteinChart:'Extra protein (g a day)', oefi:'OEFI (2005, Hungary)',
-  onePortion:'What counts as 1 portion?', whyGood:'Why it matters', triNotes:'By trimester', huResearch:'Hungarian research', otherRecs:'Other recommendations', ingredients:'Suggested ingredients', careful:'Take care', perTri:'By trimester (a day)', back:'Back', foodSrc:'Food sources', suppDose:'Supplements and dose',
+  onePortion:'What counts as 1 portion?', whyGood:'Why it matters', triNotes:'By trimester', huResearch:'Hungarian research', otherRecs:'Other recommendations', ingredients:'Suggested ingredients', careful:'Take care', perTri:'By trimester (a day)', back:'Back', foodSrc:'Food sources', suppDose:'Supplements and dose', nutLbl:{energy:'Energy',protein:'Protein'},
+  weekTotals:'Portions this week', moreNotes:(n)=>'+ '+n+' more points', loadWeek:'Load this week into the planner', meals:'Meals', swap:'Swap', removeMeal:'Remove', addMeal:'Add', emptySlot:'not set',
+  pickDay:'Load a sample day', pickWeek:'Load a sample week', clearDay:'Clear the day', confirmClearDay:'Clear this day? Tap again', byHand:'Portions by hand',
+  byHandSub:'Fine-tune: anything you ate on top of the meals, or left out.', all:'All', current:'current', recNow:'suggested now',
+  dayLib:'Sample days', weekLib:'Sample weeks', libNote:(d)=>'The sample day you choose replaces '+d+'.', weekLibNote:'The sample week you choose replaces the whole planner.',
+  confirmReplace:(d,n)=>'Replace '+d+' with: '+n+'?', confirmReplaceWeek:(n)=>'Replace the whole week with: '+n+'?', yesReplace:'Yes, replace', cancel:'Cancel',
+  basedOn:(n)=>'Sample day: '+n, edited:'edited', mealsOf:(s,d)=>s+' – '+d,
+  ofDaily:'of the daily need', timesDaily:(x)=>x+'× daily', basis:(v,u)=>'100% = '+v+' '+u+' a day (EFSA, pregnancy)', basisDha:'100% = the top of the extra DHA a day, 200 mg (EFSA: +100–200 mg)',
+  proteinNote:'Protein is shown in grams: the need depends on body weight.', iodineNote:'The USDA table has no iodine values, so here we list the foods the sources recommend.',
+  showAll:(n)=>'Show all '+n, showFewer:'Show fewer', noData:'no data', richIn:'Gives a lot of:', perPortion:'1 portion', usdaItem:'USDA item', valuesFor:(x)=>'Values are for: '+x+'.',
+  srcHighlight:'The sources highlight:', groupLbl:'Food group', inPortion:'In one portion', valuesNote:'Values: USDA FoodData Central (per 100 g), scaled to the portion.', locId:(p)=>'item #'+p,
+  aboutFoodsT:'Ingredients and sample weeks', aboutFoods:'Nutrient values per portion come from the official USDA FoodData Central (SR Legacy) database, because the Hungarian OEFI food table (2005) only lists energy, macronutrients and calcium. For folate we use the food’s own folate, because Hungarian foods are not fortified with folic acid. Where a Hungarian food is not listed (e.g. túró, trappista) we use the closest item and say so. Portions come from Hungarian guidance (OEFI 2005, Okostányér). The sample weeks follow the structure of the OEFI 2005 sample menus (5 meals a day) but today’s advice: no liver and no cold cuts. The trimester weeks only follow differences stated in the sources.',
   aboutNutT:'How much? – how we calculate', aboutNut:'Food-group amounts come from the Hungarian Okostányér (MDOSZ, 2021), the 2005 Hungarian national pregnancy guidance (OEFI) and NHS, WHO and FDA/EPA advice; daily nutrient values are EFSA reference values. Where sources differ we show both and, for safety limits, follow the stricter one. Weekly and monthly figures are calculated (1 month = 30 days). We only show trimester differences where a source states them.',
   lockTitle:'Protected content', lockText:'Enter the password to open PVisu.', pw:'Password', remember:'Remember on this device',
   unlock:'Unlock', unlocking:'Unlocking…', badPw:'Wrong password. Try again.', showPw:'Show', hidePw:'Hide',
@@ -1076,7 +1159,6 @@ function saveLayout(Lo){ S.nLayout = Lo; if (Lo) store.set('nLayout', Lo); else 
 const visGroups = (Lo) => Lo.groups.filter((id) => !Lo.groupsOff.includes(id)).map(grp);
 const visNuts = (Lo) => Lo.nuts.filter((id) => !Lo.nutsOff.includes(id)).map(nutr);
 const planTotal = (id) => S.plan.days.reduce((a, d) => a + (d[id] || 0), 0);
-const planHasData = () => S.plan.days.some((d) => Object.values(d).some((v) => v > 0));
 function savePlan(){ store.set('plan', S.plan); }
 function arm(kind){
   S.armed = kind; render();
@@ -1110,7 +1192,8 @@ function stOf(g, v, f){
   return v > hi ? 'high' : 'ok';
 }
 // One row of a meter list: name, figure, and a bar showing the recommended band (and the planned amount).
-function meterRow(g, per, planned){
+function meterRow(g, per, planned, lbl){
+  const plbl = lbl == null ? t('planned') : lbl;
   const f = PERF[g.per][per], ap = amountParts(g, per);
   const hi = g.kind === 'free' ? 0 : g.max * f, lo = g.kind === 'target' ? g.min * f : 0;
   const scaleMax = Math.max(hi * (g.kind === 'limit' ? 1.3 : 1.25), planned || 0, 1);
@@ -1127,9 +1210,9 @@ function meterRow(g, per, planned){
   if (planned != null) {
     const s = stOf(g, planned, f);
     if (g.kind !== 'free') bar += '<span class="fill' + (g.kind === 'limit' ? ' lim' : '') + (s === 'over' ? ' over' : '') + '" style="width:' + pct(planned).toFixed(1) + '%"></span>';
-    right = '<span><b>' + esc(fnum(planned)) + '</b> ' + esc(t('planned')) + (s ? ' <span class="st ' + s + '">' + esc(t('st')[s]) + '</span>' : '') + '</span>';
+    right = '<span><b>' + esc(fnum(planned)) + '</b> ' + esc(plbl) + (s ? ' <span class="st ' + s + '">' + esc(t('st')[s]) + '</span>' : '') + '</span>';
   }
-  const aria = L(g.n) + ': ' + ap.main + (ap.mass ? ' (' + ap.mass + ')' : '') + (g.kind === 'free' ? '' : ' ' + t('perWord')[per]) + (planned != null ? ', ' + t('planned') + ' ' + fnum(planned) : '');
+  const aria = L(g.n) + ': ' + ap.main + (ap.mass ? ' (' + ap.mass + ')' : '') + (g.kind === 'free' ? '' : ' ' + t('perWord')[per]) + (planned != null ? ', ' + plbl + ' ' + fnum(planned) : '');
   return '<li><button class="meter" data-act="grp" data-v="' + g.id + '" aria-label="' + esc(aria) + '"><span class="mn">' + esc(L(g.n)) + '</span>' +
     '<span class="mf"><span>' + esc(ap.main) + (ap.mass ? ' · ' + esc(ap.mass) : '') + '</span>' + right + '</span>' +
     (g.kind === 'free' ? '' : '<span class="track" aria-hidden="true">' + bar + '</span>') + '</button></li>';
@@ -1201,41 +1284,180 @@ function modNutrients(Lo){
   return modShell('nutrients', h);
 }
 
+/* ---------- meals: blocks, sample days and weeks ---------- */
+const MEALS = () => NUTR().meals;
+const blk = (id) => MEALS().blocks.find((b) => b.id === id);
+const dayDef = (id) => MEALS().days.find((d) => d.id === id);
+const weekDef = (id) => MEALS().weeks.find((w) => w.id === id);
+const selWeek = () => (S.nWeek && weekDef(S.nWeek)) ? S.nWeek : 'w' + effTri();
+const isAvoidHb = (b) => b.t.some((x) => x === 'rich' || x === 'acid');
+function addCounts(into, c, sign){ for (const [k, v] of Object.entries(c)) { const nv = (into[k] || 0) + sign * v; if (nv > 0) into[k] = nv; else delete into[k]; } }
+function dayDefCounts(d){ const c = {}; Object.values(d.m).forEach((id) => { const b = blk(id); if (b) addCounts(c, b.c, 1); }); if (d.fl) c.fluids = d.fl; return c; }
+function weekDefCounts(w){ const c = {}; w.days.forEach((id) => addCounts(c, dayDefCounts(dayDef(id)), 1)); return c; }
+// "Grains 2 · Dairy 1" – a block's or day's portions, fluids left out.
+function cntText(c){ return NUTR().groups.filter((g) => c[g.id] && g.id !== 'fluids').map((g) => L(g.n) + ' ' + c[g.id]).join(' · '); }
+const cntChip = (c) => { const x = cntText(c); return x ? '<span class="cnt">' + esc(x) + '</span>' : ''; };
+const blockHtml = (b) => '<b class="bn">' + esc(L(b.n)) + '</b><span class="bi">' + esc(b.i[S.lang].join(' · ')) + '</span>' + cntChip(b.c);
+const planDayHas = (i) => Object.values(S.plan.days[i]).some((v) => v > 0) || Object.keys(S.plan.meals[i]).length > 0;
+const planAnyData = () => [0, 1, 2, 3, 4, 5, 6].some(planDayHas);
+const markEdited = (i) => { if (S.plan.src[i] && !S.plan.src[i].endsWith('*')) S.plan.src[i] += '*'; };
+// Swapping, adding or removing a meal changes the day's portions only by the difference, so changes made by hand survive.
+function setMeal(i, slot, newId){
+  const old = S.plan.meals[i][slot] ? blk(S.plan.meals[i][slot]) : null, nb = newId ? blk(newId) : null;
+  if (old) addCounts(S.plan.days[i], old.c, -1);
+  if (nb) { addCounts(S.plan.days[i], nb.c, 1); S.plan.meals[i][slot] = nb.id; } else delete S.plan.meals[i][slot];
+  markEdited(i); savePlan();
+}
+function loadDayInto(i, id){ const d = dayDef(id); if (!d) return; S.plan.days[i] = dayDefCounts(d); S.plan.meals[i] = Object.assign({}, d.m); S.plan.src[i] = d.id; }
+function loadWeekIntoPlan(id){ const w = weekDef(id); if (!w) return; w.days.forEach((did, i) => loadDayInto(i, did)); savePlan(); }
+function clearPlanDay(i){ S.plan.days[i] = {}; S.plan.meals[i] = {}; S.plan.src[i] = null; savePlan(); }
+const detOpen = (key) => (S.det[key] ? ' open' : '');
+
 function modPlanner(Lo){
-  const d = S.planDay, day = S.plan.days[d], gs = visGroups(Lo).filter((g) => g.plan);
-  let h = '<div class="days" role="group" aria-label="' + esc(t('mods').planner) + '">' + t('dayShort').map((x, i) => '<button class="day' + (Object.values(S.plan.days[i]).some((v) => v > 0) ? ' has' : '') + '" data-act="pday" data-v="' + i + '" aria-pressed="' + (i === d) + '" aria-label="' + esc(t('dayLong')[i]) + '">' + esc(x) + '</button>').join('') + '</div>';
-  h += '<h3 class="sub2">' + esc(t('dayLong')[d]) + '</h3><ul class="steps">' + gs.map((g) => {
+  const d = S.planDay, day = S.plan.days[d], gs = visGroups(Lo).filter((g) => g.plan), meals = S.plan.meals[d], src = S.plan.src[d];
+  let h = '<div class="days" role="group" aria-label="' + esc(t('mods').planner) + '">' + t('dayShort').map((x, i) => '<button class="day' + (planDayHas(i) ? ' has' : '') + '" data-act="pday" data-v="' + i + '" aria-pressed="' + (i === d) + '" aria-label="' + esc(t('dayLong')[i]) + '">' + esc(x) + '</button>').join('') + '</div>';
+  const sd = src ? dayDef(src.replace(/\*$/, '')) : null;
+  h += '<h3 class="sub2">' + esc(t('dayLong')[d]) + '</h3>' + (sd ? '<p class="calc daysrc">' + esc(t('basedOn', L(sd.n))) + (src.endsWith('*') ? ' (' + esc(t('edited')) + ')' : '') + '</p>' : '');
+  h += '<ul class="slots" aria-label="' + esc(t('meals')) + '">' + MEALS().slots.map((s) => {
+    const b = meals[s.id] ? blk(meals[s.id]) : null, sn = L(s.n);
+    return '<li class="slot"><span class="sl">' + esc(sn) + '</span><div class="sc">' + (b ? blockHtml(b) : '<span class="muted small">' + esc(t('emptySlot')) + '</span>') + '</div><div class="sa">' +
+      (b ? '<button class="btn ghost sm" data-act="pslot" data-v="' + s.id + '" aria-label="' + esc(t('swap') + ': ' + sn) + '">' + esc(t('swap')) + '</button><button class="iconbtn sm" data-act="pnomeal" data-v="' + s.id + '" aria-label="' + esc(t('removeMeal') + ': ' + sn) + '">×</button>'
+        : '<button class="btn ghost sm" data-act="pslot" data-v="' + s.id + '" aria-label="' + esc(t('addMeal') + ': ' + sn) + '">+ ' + esc(t('addMeal')) + '</button>') + '</div></li>';
+  }).join('') + '</ul>';
+  h += '<div class="pactions"><button class="btn ghost" data-act="pdays">' + esc(t('pickDay')) + '</button>' + (planDayHas(d) ? '<button class="btn ghost' + (S.armed === 'day' ? ' armed' : '') + '" data-act="pclearday">' + esc(S.armed === 'day' ? t('confirmClearDay') : t('clearDay')) + '</button>' : '') + '</div>';
+  h += '<details class="byhand" data-keep="byhand"' + detOpen('byhand') + '><summary><span><b>' + esc(t('byHand')) + '</b><small>' + esc(t('byHandSub')) + '</small></span>' + IC.chev + '</summary><ul class="steps">' + gs.map((g) => {
     const v = day[g.id] || 0;
     let hint;
     if (g.kind === 'free') hint = t('noOwn') + ' · ' + t('soFar', fnum(planTotal(g.id)));
     else if (g.per === 'day') hint = t('dayTarget', amountParts(g, 'day').main);
     else hint = t(g.kind === 'limit' ? 'weekLimit' : 'weekTarget', amountParts(g, 'week').main) + ' · ' + t('soFar', fnum(planTotal(g.id)));
     return '<li class="step"><div><span class="sn">' + esc(L(g.n)) + '</span><span class="sh">' + esc(hint) + '</span></div><div class="stepper"><button data-act="pdec" data-v="' + g.id + '" aria-label="' + esc(L(g.n)) + ' −1"' + (v <= 0 ? ' disabled' : '') + '>−</button><output>' + v + '</output><button data-act="pinc" data-v="' + g.id + '" aria-label="' + esc(L(g.n)) + ' +1">+</button></div></li>';
-  }).join('') + '</ul>';
-  h += '<div class="pactions"><button class="btn ghost' + (S.armed === 'load' ? ' armed' : '') + '" data-act="pload">' + esc(S.armed === 'load' ? t('confirmLoad') : t('loadEx')) + '</button><button class="btn ghost' + (S.armed === 'clear' ? ' armed' : '') + '" data-act="pclear">' + esc(S.armed === 'clear' ? t('confirmClear') : t('clearWeek')) + '</button></div>';
+  }).join('') + '</ul></details>';
+  h += '<div class="pactions"><button class="btn ghost" data-act="pweeks">' + esc(t('pickWeek')) + '</button>' + (planAnyData() ? '<button class="btn ghost' + (S.armed === 'clear' ? ' armed' : '') + '" data-act="pclear">' + esc(S.armed === 'clear' ? t('confirmClear') : t('clearWeek')) + '</button>' : '') + '</div>';
   h += '<h3 class="sub2">' + esc(t('weekTotal')) + '</h3><ul class="meters">' + gs.map((g) => meterRow(g, 'week', planTotal(g.id))).join('') + '</ul>';
   return modShell('planner', h);
 }
 
-function modExample(){
-  const tri = effTri(), E = NUTR().example;
-  let h = '<div class="exdays">' + E.days.map((dd, i) => '<details class="exday"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(t('dayLong')[i]) + '</b><span>' + esc(dd.i[S.lang][0]) + '</span>' + IC.chev + '</summary><ul>' + dd.i[S.lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></details>').join('') + '</div>';
-  h += '<div class="focusbox"><h3>' + esc(t('triIn')[tri]) + '</h3><ul>' + (E.extra[tri] || []).map(fact).join('') + '</ul></div>';
-  h += '<p class="calc"><b>' + esc(t('exRules')) + '</b> ' + esc(L(E.rules)) + srcBtn(E.rules.s) + '</p>';
-  h += '<div class="pactions"><button class="btn ghost' + (S.armed === 'load' ? ' armed' : '') + '" data-act="pload">' + esc(S.armed === 'load' ? t('confirmLoad') : t('toPlanner')) + '</button></div>';
+// Sample weeks: one basic week and one per trimester, each day split into meals; weekly totals checked against the recommendations.
+function modExample(Lo){
+  const W = MEALS().weeks, w = weekDef(selWeek()) || W[0], wc = weekDefCounts(w), tri = effTri();
+  let h = '<div class="chips wrapc" role="group" aria-label="' + esc(t('weekLib')) + '">' + W.map((x) => '<button class="chip' + (x.tri && x.tri === tri ? ' star' : '') + '" data-act="nweek" data-v="' + x.id + '" aria-pressed="' + (x.id === w.id) + '">' + esc(L(x.n)) + '</button>').join('') + '</div>';
+  const li = (x) => '<li' + (x.warn ? ' class="warnli"' : '') + '>' + esc(L(x)) + srcBtn(x.s) + '</li>', plain = w.notes.filter((x) => !x.warn), warns = w.notes.filter((x) => x.warn), nk = 'notes:' + w.id;
+  h += '<div class="focusbox"><h3>' + esc(L(w.n)) + '</h3><ul>' + plain.slice(0, 3).map(li).join('') + '</ul>' +
+    (plain.length > 3 ? '<details class="morenotes" data-keep="' + nk + '"' + detOpen(nk) + '><summary>' + esc(t('moreNotes', plain.length - 3)) + '</summary><ul>' + plain.slice(3).map(li).join('') + '</ul></details>' : '') +
+    (warns.length ? '<ul>' + warns.map(li).join('') + '</ul>' : '') + '</div>';
+  h += '<div class="exdays">' + w.days.map((did, i) => {
+    const d = dayDef(did), key = 'ex:' + w.id + ':' + i;
+    return '<details class="exday" data-keep="' + key + '"' + detOpen(key) + '><summary><b>' + esc(t('dayLong')[i]) + '</b><span>' + esc(L(d.n)) + '</span>' + IC.chev + '</summary><ul class="mealist">' +
+      MEALS().slots.map((s) => { const b = blk(d.m[s.id]); return b ? '<li><span class="sl">' + esc(L(s.n)) + '</span><div>' + blockHtml(b) + (b.s ? srcBtn(b.s) : '') + '</div></li>' : ''; }).join('') +
+      '</ul><p class="calc daytot">' + esc(cntText(dayDefCounts(d))) + ' · ' + esc(L(grp('fluids').n)) + ' ' + d.fl + '</p></details>';
+  }).join('') + '</div>';
+  h += '<h3 class="sub2">' + esc(t('weekTotals')) + '</h3><ul class="meters">' + visGroups(Lo).filter((g) => g.plan).map((g) => meterRow(g, 'week', wc[g.id] || 0, t('perWord').week)).join('') + '</ul>';
+  h += '<p class="calc">' + esc(L(MEALS().count)) + srcBtn(MEALS().count.s) + '</p>';
+  const ak = 'w:' + w.id;
+  h += '<div class="pactions"><button class="btn ghost' + (S.armed === ak ? ' armed' : '') + '" data-act="wload" data-v="' + w.id + '">' + esc(S.armed === ak ? t('confirmLoad') : t('loadWeek')) + '</button></div>';
   return modShell('example', h);
 }
 
+/* ---------- foods: nutrients per portion (USDA FDC values, Hungarian portions) ---------- */
+const FOODS = () => NUTR().foods;
+const foodById = (id) => FOODS().find((f) => f.id === id);
+const ING_KEYS = ['folate', 'iron', 'calcium', 'vitd', 'dha', 'choline', 'b12', 'vitc', 'fibre', 'protein', 'iodine'];
+const ROW_KEYS = ['energy', 'protein', 'fibre', 'folate', 'iron', 'calcium', 'vitc', 'vitd', 'choline', 'dha', 'b12'];
+const portionVal = (f, k) => (f.v[k] == null ? null : f.v[k] * f.p.g / 100);
+// The daily amount a portion is compared with: EFSA value for pregnancy (upper end of a range); none for energy and protein.
+function basisOf(n){ if (!n || n.byTri) return null; return Array.isArray(n.day) ? n.day[1] : n.day; }
+const nutName = (k) => (t('nutLbl')[k] || L(nutr(k).n));
+const shortNut = (k) => nutName(k).replace(/\s*\(.*\)$/, '');
+function fmtAmt(v, u){ return nf(v, v >= 100 ? 0 : v >= 1 ? 1 : 2) + ' ' + u; }
+function pctLbl(p){ return p >= 100 ? t('timesDaily', nf(p / 100, 1)) : nf(p, 0) + '%'; }
+function pctBar(p){ return '<span class="track" aria-hidden="true"><span class="fill" style="width:' + Math.min(100, p).toFixed(1) + '%"></span>' + '</span>'; }
+// Foods worth listing for a nutrient: at least 5% of the daily need per portion (protein: at least 3 g), richest first.
+function foodsFor(k){
+  const n = nutr(k), b = basisOf(n);
+  return FOODS().map((f) => ({f, v: portionVal(f, k)})).filter((x) => x.v != null && (b ? x.v / b * 100 >= 5 : x.v >= 3)).sort((a, c) => c.v - a.v).map((x) => x.f);
+}
+function foodRow(f, k){
+  const n = nutr(k), v = portionVal(f, k), b = basisOf(n), p = b ? v / b * 100 : null, amt = fmtAmt(v, n.unit);
+  const aria = L(f.n) + ', ' + f.p[S.lang] + ': ' + amt + (p == null ? '' : ', ' + pctLbl(p) + (p < 100 ? ' ' + t('ofDaily') : ''));
+  return '<li><button class="foodrow" data-act="food" data-v="' + f.id + '" aria-label="' + esc(aria) + '"><span class="fn"><b>' + esc(L(f.n)) + '</b><small>' + esc(f.p[S.lang]) + '</small></span><span class="fv"><b>' + esc(amt) + '</b>' + (p == null ? '' : '<small>' + esc(pctLbl(p)) + '</small>') + '</span>' + (p == null ? '' : pctBar(p)) + '</button></li>';
+}
+function ingList(k, max, toggle){
+  const n = nutr(k), b = basisOf(n), src = NUTR().nutrientFoods[k];
+  if (k === 'iodine' || !n) return '<p class="calc">' + esc(t('iodineNote')) + '</p>' + (src ? '<div class="inglist">' + src[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(src.s) + '</p>' : '');
+  const list = foodsFor(k);
+  let h = '<p class="calc">' + esc(k === 'protein' ? t('proteinNote') : k === 'dha' ? t('basisDha') : t('basis', nf(b, b >= 100 ? 0 : 1), n.unit)) + srcBtn(['efsa_drv']) + '</p>';
+  h += '<ul class="foodrows">' + list.slice(0, max).map((f) => foodRow(f, k)).join('') + '</ul>';
+  if (toggle && list.length > max) h += '<button class="linkbtn morebtn" data-act="nmore">' + esc(t('showAll', list.length)) + '</button>';
+  else if (toggle && S.nMore && list.length > 10) h += '<button class="linkbtn morebtn" data-act="nmore">' + esc(t('showFewer')) + '</button>';
+  h += '<p class="calc">' + esc(t('valuesNote')) + srcBtn(['usda_fdc']) + '</p>';
+  if (src) h += '<p class="calc">' + esc(t('srcHighlight')) + ' ' + esc(src[S.lang].join(', ')) + srcBtn(src.s) + '</p>';
+  return h;
+}
 function modIngredients(){
-  const tri = effTri(), N0 = NUTR(), focus = (N0.focus[tri] || []).map((x) => x.id), keys = Object.keys(N0.nutrientFoods);
+  const tri = effTri(), N0 = NUTR(), focus = (N0.focus[tri] || []).map((x) => x.id), keys = ING_KEYS.filter((k) => nutr(k));
   const ordered = focus.filter((k) => keys.includes(k)).concat(keys.filter((k) => !focus.includes(k)));
-  const sel = S.nFocus && keys.includes(S.nFocus) ? S.nFocus : ordered[0], foods = N0.nutrientFoods[sel];
-  let h = '<div class="chips wrapc" role="group">' + ordered.map((k) => '<button class="chip' + (focus.includes(k) ? ' star' : '') + '" data-act="nfocus" data-v="' + k + '" aria-pressed="' + (k === sel) + '">' + esc(L(nutr(k).n)) + '</button>').join('') + '</div>';
+  const sel = S.nFocus && keys.includes(S.nFocus) ? S.nFocus : ordered[0];
+  let h = '<div class="chips wrapc" role="group">' + ordered.map((k) => '<button class="chip' + (focus.includes(k) ? ' star' : '') + '" data-act="nfocus" data-v="' + k + '" aria-pressed="' + (k === sel) + '">' + esc(shortNut(k)) + '</button>').join('') + '</div>';
   const fnote = (N0.focus[tri] || []).find((x) => x.id === sel);
   if (fnote) h += '<p class="small" style="margin:10px 0 0"><b>★ ' + esc(t('focusTitle')) + ':</b> ' + esc(L(fnote)) + srcBtn(fnote.s) + '</p>';
-  h += '<div class="inglist">' + foods[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(foods.s) + ' <button class="linkbtn" data-act="nut" data-v="' + sel + '">' + esc(L(nutr(sel).n)) + ' →</button></p>';
+  h += ingList(sel, S.nMore ? 999 : 10, true) + '<p class="calc"><button class="linkbtn" data-act="nut" data-v="' + sel + '">' + esc(nutName(sel)) + ' →</button></p>';
   return modShell('ingredients', h);
 }
+// "Gives a lot of: vitamin C 85%, folate 24%" – nutrients where one portion covers at least 15% of the daily need.
+function richIn(f){
+  return ['folate', 'iron', 'calcium', 'vitc', 'vitd', 'choline', 'dha', 'b12', 'fibre'].map((k) => { const v = portionVal(f, k), b = basisOf(nutr(k)); return v == null || !b ? null : {k, p: v / b * 100}; })
+    .filter((x) => x && x.p >= 15).sort((a, c) => c.p - a.p).slice(0, 3);
+}
+function groupFoodRow(f){
+  const txt = richIn(f).map((x) => shortNut(x.k) + ' ' + pctLbl(x.p)).join(', ');
+  return '<li><button class="foodrow" data-act="food" data-v="' + f.id + '"><span class="fn"><b>' + esc(L(f.n)) + '</b><small>' + esc(f.p[S.lang]) + '</small></span><span class="fr">' + (txt ? esc(t('richIn') + ' ' + txt) : '') + '</span></button></li>';
+}
+function foodSheet(id){
+  const f = foodById(id); if (!f) return '';
+  const g = grp(f.grp);
+  let h = '<div class="gbig"><b>' + esc(t('perPortion')) + ': ' + esc(f.p[S.lang]) + '</b>' + srcBtn(f.p.s) + '</div>';
+  if (g) h += '<p class="small" style="margin:10px 0 0">' + esc(t('groupLbl')) + ': <button class="linkbtn" data-act="grp" data-v="' + g.id + '">' + esc(L(g.n)) + '</button></p>';
+  h += '<h4>' + esc(t('inPortion')) + '</h4><ul class="foodrows static">' + ROW_KEYS.filter((k) => nutr(k)).map((k) => {
+    const n = nutr(k), v = portionVal(f, k);
+    if (v == null) return '<li class="nd"><span class="fn"><b>' + esc(nutName(k)) + '</b></span><span class="fv"><small>' + esc(t('noData')) + '</small></span></li>';
+    const b = basisOf(n), p = b ? v / b * 100 : null;
+    return '<li><span class="fn"><b>' + esc(nutName(k)) + '</b></span><span class="fv"><b>' + esc(fmtAmt(v, n.unit)) + '</b>' + (p == null ? '' : '<small>' + esc(pctLbl(p)) + '</small>') + '</span>' + (p == null ? '' : pctBar(p)) + '</li>';
+  }).join('') + '</ul>';
+  if (f.x) h += '<p class="calc">' + esc(t('valuesFor', L(f.x))) + '</p>';
+  h += '<p class="calc">' + esc(t('usdaItem')) + ': ' + esc(f.fd) + srcBtn(f.s) + '</p><p class="calc">' + esc(t('valuesNote')) + '</p>';
+  if (f.w) h += '<div class="redbox"><h4>' + esc(t('careful')) + '</h4><ul class="red">' + fact(f.w) + '</ul></div>';
+  return '<div class="cardbody" style="padding:0">' + h + '</div>';
+}
+
+/* ---------- planner sheets: meal picker, sample days, sample weeks ---------- */
+function pickSheet(i, slot){
+  const tri = effTri(), rec = tri === 1 ? 'light' : tri === 3 ? 'gentle' : 'iron', f = S.pickFilter, cur = S.plan.meals[i][slot], TG = MEALS().tags;
+  const list = MEALS().blocks.filter((b) => b.slots.includes(slot) && (f === 'all' || b.t.includes(f)))
+    .sort((a, b) => (Number(b.t.includes(rec) && !(tri === 3 && isAvoidHb(b))) - Number(a.t.includes(rec) && !(tri === 3 && isAvoidHb(a)))));
+  let h = '<div class="chips wrapc" role="group">' + ['all'].concat(MEALS().filters).map((k) => '<button class="chip" data-act="pfilter" data-v="' + k + '" aria-pressed="' + (k === f) + '">' + esc(k === 'all' ? t('all') : L(TG[k])) + '</button>').join('') + '</div>';
+  h += '<ul class="blocks">' + list.map((b) => {
+    const isRec = b.t.includes(rec) && !(tri === 3 && isAvoidHb(b));
+    const tags = b.t.filter((x) => TG[x]).map((x) => '<span class="tag' + (x === 'rich' || x === 'acid' ? ' warn' : '') + '">' + esc(L(TG[x])) + '</span>').join('');
+    return '<li><button class="blockcard' + (b.id === cur ? ' cur' : '') + '" data-act="ppick" data-k="' + slot + '" data-v="' + b.id + '"' + (b.id === cur ? ' aria-current="true"' : '') + '>' +
+      (isRec ? '<span class="tag star">★ ' + esc(t('recNow')) + '</span>' : '') + (b.id === cur ? '<span class="tag">' + esc(t('current')) + '</span>' : '') + blockHtml(b) + (tags ? '<span class="tags">' + tags + '</span>' : '') + '</button>' + (b.s ? srcBtn(b.s) : '') + '</li>';
+  }).join('') + '</ul>';
+  return h;
+}
+function dayLibSheet(i){
+  let h = '<p class="calc">' + esc(t('libNote', t('dayLong')[i])) + '</p>';
+  MEALS().weeks.forEach((w) => {
+    h += '<h3 class="laytitle">' + esc(L(w.n)) + '</h3><ul class="blocks">' + w.days.map((id) => {
+      const d = dayDef(id), names = MEALS().slots.map((s) => blk(d.m[s.id])).filter(Boolean).map((b) => L(b.n)).join(' · ');
+      return '<li><button class="blockcard" data-act="dpick" data-v="' + d.id + '"><b class="bn">' + esc(L(d.n)) + '</b><span class="bi">' + esc(names) + '</span>' + cntChip(dayDefCounts(d)) + '</button></li>';
+    }).join('') + '</ul>';
+  });
+  return h;
+}
+function weekLibSheet(){
+  return '<p class="calc">' + esc(t('weekLibNote')) + '</p><ul class="blocks">' + MEALS().weeks.map((w) => '<li><button class="blockcard" data-act="wpick" data-v="' + w.id + '"><b class="bn">' + esc(L(w.n)) + '</b><span class="bi">' + esc(w.days.map((id) => L(dayDef(id).n)).join(' · ')) + '</span></button></li>').join('') + '</ul>';
+}
+const confirmHtml = (msg, act, v) => '<p class="confirmq">' + esc(msg) + '</p><div class="pactions"><button class="btn" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(t('yesReplace')) + '</button><button class="btn ghost" data-act="sheetprev">' + esc(t('cancel')) + '</button></div>';
 
 function viewNutrition(){
   const Lo = layout(), tri = effTri();
@@ -1267,7 +1489,9 @@ function groupSheet(id){
   if (g.tri) h += triNotesHtml(g.tri, tri);
   if (g.hu_res) h += '<h4>' + esc(t('huResearch')) + '</h4><p>' + esc(L(g.hu_res)) + srcBtn(g.hu_res.s) + '</p>';
   if (g.alt && g.alt.length) h += '<h4>' + esc(t('otherRecs')) + '</h4><ul>' + g.alt.map(fact).join('') + '</ul>';
-  if (g.ing) h += '<h4>' + esc(t('ingredients')) + '</h4><div class="inglist">' + g.ing[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(g.ing.s) + '</p>';
+  const gf = FOODS().filter((f) => f.grp === g.id);
+  if (gf.length) h += '<h4>' + esc(t('ingredients')) + '</h4><ul class="foodrows">' + gf.map(groupFoodRow).join('') + '</ul><p class="calc">' + esc(t('valuesNote')) + srcBtn(['usda_fdc']) + '</p>' + (g.ing ? '<p class="calc">' + esc(t('srcHighlight')) + ' ' + esc(g.ing[S.lang].join(', ')) + srcBtn(g.ing.s) + '</p>' : '');
+  else if (g.ing) h += '<h4>' + esc(t('ingredients')) + '</h4><div class="inglist">' + g.ing[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(g.ing.s) + '</p>';
   if (g.caution && g.caution.length) h += '<div class="redbox"><h4>' + esc(t('careful')) + '</h4><ul class="red">' + g.caution.map(fact).join('') + '</ul></div>';
   return '<div class="cardbody" style="padding:0">' + h + '</div>';
 }
@@ -1281,7 +1505,8 @@ function nutSheet(id){
   if (card) h += '<h4>' + esc(t('whyGood')) + '</h4><p>' + esc(L(card.why)) + srcBtn(card.s) + '</p><h4>' + esc(t('suppDose')) + '</h4><p>' + esc(L(card.dose)) + srcBtn(card.s) + '</p>' + (card.note ? '<p class="small muted">' + esc(L(card.note)) + '</p>' : '');
   else if (n.why) h += '<h4>' + esc(t('whyGood')) + '</h4><ul>' + n.why.map(fact).join('') + '</ul>';
   if (n.alt && n.alt.length) h += '<h4>' + esc(t('otherRecs')) + '</h4><ul>' + n.alt.map(fact).join('') + '</ul>';
-  if (foods) h += '<h4>' + esc(t('ingredients')) + '</h4><div class="inglist">' + foods[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(foods.s) + '</p>';
+  if (ING_KEYS.includes(n.id)) h += '<h4>' + esc(t('ingredients')) + '</h4>' + ingList(n.id, 8, false);
+  else if (foods) h += '<h4>' + esc(t('ingredients')) + '</h4><div class="inglist">' + foods[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(foods.s) + '</p>';
   else if (card) h += '<h4>' + esc(t('foodSrc')) + '</h4><p>' + esc(L(card.food)) + srcBtn(card.s) + '</p>';
   return '<div class="cardbody" style="padding:0">' + h + '</div>';
 }
@@ -1383,7 +1608,7 @@ en: [
  ['Your data', 'Your date, language and settings are stored only in your browser on this device; nothing is sent anywhere.', null]
 ]};
 function viewAbout(){
-  const items = ABOUT[S.lang].concat([[t('aboutNutT'), t('aboutNut'), ['hu_okos2021', 'hu_oefi2005', 'hu_hulman2024', 'efsa_drv', 'nhs_fish', 'nhs_meat', 'who_diet', 'fda_fish']]]);
+  const items = ABOUT[S.lang].concat([[t('aboutNutT'), t('aboutNut'), ['hu_okos2021', 'hu_oefi2005', 'hu_hulman2024', 'efsa_drv', 'nhs_fish', 'nhs_meat', 'who_diet', 'fda_fish']], [t('aboutFoodsT'), t('aboutFoods'), ['usda_fdc', 'hu_oefi2005@78', 'hu_oefi2005@55', 'hu_oefi2005@54', 'hu_okos2021', 'nhs_food']]]);
   return '<div class="pagehead"><h1>' + esc(t('about')) + '</h1></div><div class="prose">' + items.map(([h, p, s]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + srcBtn(s) + '</p>').join('') + '</div>';
 }
 function viewMore(){
@@ -1448,18 +1673,19 @@ const sheetStack = [];
 // opts.push: when a sheet is already open, keep it so "Back" can return to it (e.g. sources opened from a detail sheet).
 function openSheet(title, html, opts){
   const isOpen = !$('#sheet').hidden;
-  if (isOpen && opts && opts.push) sheetStack.push({title: $('#sheetTitle').textContent, html: $('#sheetBody').innerHTML, kind: sheetKind});
+  if (isOpen && opts && opts.push) sheetStack.push({title: $('#sheetTitle').textContent, html: $('#sheetBody').innerHTML, kind: sheetKind, scroll: $('#sheetBody').scrollTop});
   else if (!isOpen) { sheetStack.length = 0; lastFocus = document.activeElement; }
   sheetKind = (opts && opts.kind) || null;
-  $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html; $('#sheetBody').scrollTop = 0;
+  $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html;
   $('#sheetClose').setAttribute('aria-label', t('close'));
   $('#sheetPrev').hidden = sheetStack.length === 0; $('#sheetPrev').setAttribute('aria-label', t('back'));
   $('#sheet').hidden = false; $('#sheetBack').hidden = false; document.body.style.overflow = 'hidden';
+  $('#sheetBody').scrollTop = 0; // only works once the sheet is visible
   $('#sheetTitle').focus();
 }
 function sheetPrev(){
   const p = sheetStack.pop(); if (!p) return;
-  $('#sheetTitle').textContent = p.title; $('#sheetBody').innerHTML = p.html; sheetKind = p.kind;
+  $('#sheetTitle').textContent = p.title; $('#sheetBody').innerHTML = p.html; sheetKind = p.kind; $('#sheetBody').scrollTop = p.scroll || 0;
   $('#sheetPrev').hidden = sheetStack.length === 0; $('#sheetTitle').focus();
 }
 function closeSheet(){
@@ -1471,8 +1697,9 @@ function openSources(str){
   const refs = String(str || '').split(',').filter(Boolean);
   const html = '<ul class="srcsheet">' + refs.map((r) => {
     const [id, pg] = r.split('@'); const s = D.sources[id]; if (!s) return '';
-    const meta = [pg ? t('page', pg) : '', srcMeta(s)].filter(Boolean).join(' · ');
-    return '<li><span class="org">' + esc(s.org) + '</span><span class="t">' + esc(s.title) + '</span><span class="meta">' + esc(meta) + '</span><a class="btn ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('open')) + '</a></li>';
+    const meta = [pg ? (s.loc ? t('locId', pg) : t('page', pg)) : '', srcMeta(s)].filter(Boolean).join(' · ');
+    const url = pg && s.loc ? s.loc.replace('{loc}', encodeURIComponent(pg)) : s.url;
+    return '<li><span class="org">' + esc(s.org) + '</span><span class="t">' + esc(s.title) + '</span><span class="meta">' + esc(meta) + '</span><a class="btn ghost" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('open')) + '</a></li>';
   }).join('') + '</ul>';
   openSheet(t('srcTitle'), html, {push: true, kind: 'src'});
 }
@@ -1605,15 +1832,42 @@ document.addEventListener('click', (e) => {
     case 'pinc': case 'pdec': {
       const day = S.plan.days[S.planDay], nv = Math.max(0, Math.min(40, (day[v] || 0) + (act === 'pinc' ? 1 : -1)));
       if (nv) day[v] = nv; else delete day[v];
-      savePlan(); render();
+      markEdited(S.planDay); savePlan(); render();
       const again = document.querySelector('[data-act="' + act + '"][data-v="' + v + '"]'); if (again && !again.disabled) again.focus();
       break; }
-    case 'pload':
-      if (S.armed !== 'load' && planHasData()) { arm('load'); break; }
-      S.armed = null; S.plan.days = NUTR().example.days.map((dd) => Object.assign({}, dd.c)); savePlan(); render(); break;
     case 'pclear':
       if (S.armed !== 'clear') { arm('clear'); break; }
-      S.armed = null; S.plan.days = [{}, {}, {}, {}, {}, {}, {}]; savePlan(); render(); break;
+      S.armed = null; [0, 1, 2, 3, 4, 5, 6].forEach((i) => clearPlanDay(i)); render(); break;
+    case 'pclearday':
+      if (S.armed !== 'day') { arm('day'); break; }
+      S.armed = null; clearPlanDay(S.planDay); render(); break;
+    // sample weeks module: pick a week to view, load it into the planner (tap twice if the planner has data)
+    case 'nweek': S.nWeek = v; render(); break;
+    case 'wload':
+      if (S.armed !== 'w:' + v && planAnyData()) { arm('w:' + v); break; }
+      S.armed = null; loadWeekIntoPlan(v); render(); break;
+    // planner sheets: meal picker, sample-day and sample-week libraries (with a confirm step before replacing data)
+    case 'pslot': S.pickFilter = 'all'; openSheet(t('mealsOf', L(MEALS().slots.find((s) => s.id === v).n), t('dayLong')[S.planDay]), pickSheet(S.planDay, v), {kind: 'pick:' + v}); break;
+    case 'pfilter': { S.pickFilter = v; const slot = (sheetKind || '').split(':')[1]; if (slot) { $('#sheetBody').innerHTML = pickSheet(S.planDay, slot); const fb = document.querySelector('#sheetBody [data-act="pfilter"][data-v="' + v + '"]'); if (fb) fb.focus(); } break; }
+    case 'ppick': {
+      const slot = b.dataset.k; setMeal(S.planDay, slot, v); closeSheet(); render();
+      const sb = document.querySelector('[data-act="pslot"][data-v="' + slot + '"]'); if (sb) sb.focus();
+      break; }
+    case 'pnomeal': {
+      setMeal(S.planDay, v, null); render();
+      const sb = document.querySelector('[data-act="pslot"][data-v="' + v + '"]'); if (sb) sb.focus();
+      break; }
+    case 'pdays': openSheet(t('dayLib') + ' – ' + t('dayLong')[S.planDay], dayLibSheet(S.planDay), {kind: 'days'}); break;
+    case 'dpick': case 'dconfirm':
+      if (act === 'dpick' && planDayHas(S.planDay)) { openSheet(t('dayLib'), confirmHtml(t('confirmReplace', t('dayLong')[S.planDay], L(dayDef(v).n)), 'dconfirm', v), {push: true, kind: 'confirm'}); break; }
+      loadDayInto(S.planDay, v); savePlan(); closeSheet(); render(); { const pb = document.querySelector('[data-act="pdays"]'); if (pb) pb.focus(); } break;
+    case 'pweeks': openSheet(t('weekLib'), weekLibSheet(), {kind: 'weeks'}); break;
+    case 'wpick': case 'wconfirm':
+      if (act === 'wpick' && planAnyData()) { openSheet(t('weekLib'), confirmHtml(t('confirmReplaceWeek', L(weekDef(v).n)), 'wconfirm', v), {push: true, kind: 'confirm'}); break; }
+      loadWeekIntoPlan(v); closeSheet(); render(); { const pb = document.querySelector('[data-act="pweeks"]'); if (pb) pb.focus(); } break;
+    // ingredients: show all foods, open a food's per-portion details
+    case 'nmore': S.nMore = !S.nMore; render(); break;
+    case 'food': { const f = foodById(v); if (f) openSheet(L(f.n), foodSheet(v), {push: true, kind: 'food'}); break; }
     case 'layshow': {
       const Lo = layout(), off = Lo[b.dataset.k + 'Off'], i = off.indexOf(v);
       if (b.checked) { if (i >= 0) off.splice(i, 1); } else if (i < 0) off.push(v);
@@ -1661,6 +1915,9 @@ document.addEventListener('touchend', (e) => {
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setWeek(S.week + (dx < 0 ? 1 : -1));
 }, {passive: true});
 window.addEventListener('hashchange', () => { if (!$('#sheet').hidden) closeSheet(); if (readHash()) render(); });
+
+// Remember which <details> are open (sample-week days, the by-hand steppers) across re-renders.
+document.addEventListener('toggle', (e) => { const el = e.target; if (el && el.dataset && el.dataset.keep) S.det[el.dataset.keep] = el.open; }, true);
 
 /* chart tooltips: hover, tap or keyboard focus on any [data-tip] element */
 const tipEl = $('#tip');
