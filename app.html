@@ -15,6 +15,7 @@
   --body:#ecc9d9; --body-2:#ddb0c6; --hair:#7a4a68; --womb:#fbd9e5; --womb-line:#df7fa2;
   --fluid:#fff2f7; --placenta:#d7678c; --baby:#f6b7a8; --baby-line:#d58a79; --cord:#e1809c;
   --hero-1:#fdeef4; --hero-2:#f1edfc; --hero-3:#f6eaf1;
+  --c1:#7a5cc9; --c2:#d0507f; --c1w:#d6cdef; --c2w:#f1c9d7;
   --shadow:0 1px 2px rgba(60,20,50,.06),0 8px 24px rgba(60,20,50,.07);
   --display:"Fraunces",Georgia,"Times New Roman",serif;
   --text:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -28,6 +29,7 @@
   --body:#5a3d5f; --body-2:#4b3150; --hair:#2d1a2e; --womb:#5c2a45; --womb-line:#f08db3;
   --fluid:#3a2040; --placenta:#d06388; --baby:#f2a594; --baby-line:#ffc2b3; --cord:#e8829f;
   --hero-1:#2c1a29; --hero-2:#251f3b; --hero-3:#2d1d2c;
+  --c1:#9b83ea; --c2:#e66a9b; --c1w:#4d3d6e; --c2w:#6a3652;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark; }}
 :root[data-theme="dark"]{
   --bg:#1a1120; --surface:#241929; --surface-2:#2e2135; --ink:#f8ebf3; --ink-2:#cdb6c9; --line:#3e2d45;
@@ -37,6 +39,7 @@
   --body:#5a3d5f; --body-2:#4b3150; --hair:#2d1a2e; --womb:#5c2a45; --womb-line:#f08db3;
   --fluid:#3a2040; --placenta:#d06388; --baby:#f2a594; --baby-line:#ffc2b3; --cord:#e8829f;
   --hero-1:#2c1a29; --hero-2:#251f3b; --hero-3:#2d1d2c;
+  --c1:#9b83ea; --c2:#e66a9b; --c1w:#4d3d6e; --c2w:#6a3652;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark; }
 
 *{box-sizing:border-box}
@@ -342,6 +345,101 @@ table.wt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;b
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap}
 .loading{padding:40px 0;text-align:center;color:var(--ink-2)}
 
+/* nutrition: how much, planner */
+.ncontrols{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:14px}
+.ncontrols .seg button{padding:7px 12px}
+.ncontrols .btn{padding:8px 14px;min-height:40px}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;min-width:0}
+.mod>header{margin-bottom:10px}
+.mod>header h2{font-size:20px}
+.mod>header p{margin:4px 0 0;color:var(--ink-2);font-size:13.5px;max-width:68ch}
+.meters{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.meter{display:grid;grid-template-columns:minmax(96px,28%) minmax(0,1fr);gap:4px 12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:8px 6px;color:var(--ink)}
+.meter:hover,.meter:focus-visible{background:var(--surface-2)}
+.meter .mn{grid-row:1 / span 2;font-weight:800;font-size:14px;line-height:1.25}
+.meter .mf{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.meter .mf b{color:var(--ink);font-weight:800}
+.track{position:relative;height:12px;border-radius:6px;background:var(--surface-2)}
+.band{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--c1w)}
+.band.lim{background:var(--c2w)}
+.fill{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0;background:var(--c1)}
+.fill.lim{background:var(--c2)}
+.fill.over{background:var(--warn)}
+.tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink-2);opacity:.6}
+@media (max-width:520px){.meter{grid-template-columns:minmax(0,1fr)}.meter .mn{grid-row:auto}}
+.st{font-size:11.5px;font-weight:800;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.st.ok{background:var(--ok-soft);color:var(--ok)}
+.st.low,.st.high,.st.near{background:var(--surface-2);color:var(--ink-2)}
+.st.over{background:var(--warn-soft);color:var(--warn)}
+.ntable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ntable th,.ntable td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ntable thead th{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.ntable td.cur{background:var(--c1w);font-weight:800}
+.ntable td small{display:block;color:var(--ink-2);font-weight:600}
+.ntable .linkbtn{padding:0;text-align:left}
+.calc{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
+.mod .tablewrap{margin-top:12px}
+.tcharts{display:grid;gap:14px}
+@media (min-width:700px){.tcharts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tc{min-width:0}
+.tc h3{font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-2);margin:6px 0 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tc svg.chart{display:block;width:100%;height:auto;font-family:var(--text)}
+.tc svg.chart [data-tip]{cursor:pointer;outline:none}
+.tc svg.chart [data-tip]:focus-visible{stroke:var(--ink);stroke-width:2}
+.ttable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.ttable th,.ttable td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+.ttable th:first-child,.ttable td:first-child{text-align:left}
+.ttable .sel{font-weight:800;color:var(--ink)}
+.focusbox{background:var(--lav-soft);border-radius:14px;padding:10px 14px;margin-top:12px}
+.focusbox h3{font-size:15px;margin-bottom:4px}
+.focusbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;max-width:240px;box-shadow:var(--shadow)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:2px 0 4px}
+.day{min-width:0;height:46px;padding:0;font-size:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:800;position:relative;color:var(--ink)}
+.day[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.day.has::after{content:"";position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--c2)}
+.steps{list-style:none;margin:6px 0 0;padding:0}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .sn{font-weight:800;display:block}
+.step .sh{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:20px;font-weight:800;line-height:1;color:var(--ink)}
+.stepper button:disabled{opacity:.35}
+.stepper output{min-width:30px;text-align:center;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.pactions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.btn.armed{background:var(--warn);color:var(--surface)}
+.sub2{font-size:15px;margin:16px 0 6px}
+.exdays{display:flex;flex-direction:column;gap:8px}
+.exday{border:1px solid var(--line);border-radius:14px}
+.exday>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.exday>summary::-webkit-details-marker{display:none}
+.exday>summary b{min-width:84px}
+.exday>summary span{flex:1;min-width:0;color:var(--ink-2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exday[open]>summary .chev{transform:rotate(180deg)}
+.exday ul{margin:0;padding:0 14px 12px 32px;display:flex;flex-direction:column;gap:4px}
+.inglist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ing{background:var(--surface-2);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700}
+.chip.star::before{content:"★";color:var(--c2)}
+.gbig{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;background:var(--c1w);border-radius:14px;padding:12px 14px}
+.gbig b{font-family:var(--display);font-size:24px;font-weight:600}
+.gbig span{color:var(--ink-2);font-weight:700}
+.gbig small{flex-basis:100%;color:var(--ink-2);font-size:13px}
+.trinote{border-left:4px solid var(--line);padding:2px 0 2px 10px;margin:4px 0}
+.trinote.sel{border-color:var(--c1)}
+.trinote b{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.laytitle{font-size:15px;margin:12px 0 6px}
+.lay{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lay li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 10px}
+.lay label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-weight:700;padding:6px 0}
+.lay input{width:20px;height:20px;accent-color:var(--c1);flex:none}
+.lay button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:800;color:var(--ink)}
+.lay button:disabled{opacity:.3}
+.hiddenmods{font-size:13px;color:var(--ink-2);margin:4px 0 0}
+.sheet-head .iconbtn.back{font-size:18px}
+
 /* password screen (published site only) */
 html.locked .tabs,html.locked #datebtn{display:none}
 .lock{display:grid;place-items:center;min-height:62vh;padding-block:20px}
@@ -378,9 +476,10 @@ html.locked .tabs,html.locked #datebtn{display:none}
 <div class="sheet-back" id="sheetBack" data-act="close" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <div class="sheet-grab" aria-hidden="true"></div>
-  <div class="sheet-head"><h2 id="sheetTitle" tabindex="-1"></h2><button class="iconbtn" data-act="close" id="sheetClose" aria-label="Bezárás">×</button></div>
+  <div class="sheet-head"><button class="iconbtn back" data-act="sheetprev" id="sheetPrev" aria-label="Vissza" hidden>‹</button><h2 id="sheetTitle" tabindex="-1"></h2><button class="iconbtn" data-act="close" id="sheetClose" aria-label="Bezárás">×</button></div>
   <div class="sheet-body" id="sheetBody"></div>
 </section>
+<div id="tip" role="tooltip" hidden></div>
 <!--DATA-->
 <script>
 (function(){
@@ -405,7 +504,10 @@ const S = {
   sections: store.get('sections', SECTIONS.slice()),
   lmp: store.get('lmp', null),
   symQ: '', symTri: 0, symSort: 'time', symNow: false, openSym: null, warnAll: false,
-  foodTab: 'eat', foodV: 'all', foodQ: '', foodSort: 'v', nutF: 'all',
+  foodTab: 'plan', foodV: 'all', foodQ: '', foodSort: 'v', nutF: 'all',
+  nPer: store.get('nPer', 'week'), nTri: 0, nLayout: store.get('nLayout', null), nFocus: null, armed: null,
+  plan: (() => { const p = store.get('plan', null); return (p && Array.isArray(p.days) && p.days.length === 7) ? p : {v: 1, days: [{}, {}, {}, {}, {}, {}, {}]}; })(),
+  planDay: (new Date().getDay() + 6) % 7,
   todoT: 'all', todoC: 'all', todoTri: 0, todoQ: '',
   ckType: 'all', bookLang: 'all', bookAud: 'all', srcQ: '', srcLang: 'all', srcKind: 'all',
   bmiH: store.get('bmiH', ''), bmiW: store.get('bmiW', '')
@@ -467,6 +569,22 @@ hu: {
   devStages:'Fejlődési szakaszok', milestones:'Mérföldkövek', mindTitle:'Lelki oldal az ANYA-füzet alapján', openWeeks:'Hetek megnyitása',
   stagesIntro:'A várandósság három trimeszterre és fejlődési szakaszokra bontva. Koppints egy hétre a részletekért.',
   tlStart:'1. hét', tlEnd:'42. hét',
+  tabPlan:'Mennyit?', nPer:{day:'Nap',week:'Hét',month:'Hónap'}, perWord:{day:'naponta',week:'hetente',month:'havonta (30 nap)'},
+  planIntroTop:'Ajánlott mennyiségek napra, hétre és hónapra, trimeszterenként – minden szám mellett a forrással. Válts nézetet, és szabd testre, mit mutasson.',
+  customize:'Testreszabás', reset:'Alaphelyzet', moveUp:'Feljebb', moveDown:'Lejjebb', layMods:'Modulok', layGroups:'Élelmiszercsoportok', layNuts:'Tápanyagok', hiddenMods:'Rejtett modulok:',
+  mods:{amounts:'Ajánlott mennyiségek',trimester:'Mi változik trimeszterenként?',planner:'Heti tervező',example:'Mintahét',nutrients:'Tápanyagok napra, hétre, hónapra',ingredients:'Ajánlott hozzávalók'},
+  modSub:{amounts:'Élelmiszercsoportonként. A sáv az ajánlott tartomány, a rózsaszín sáv felső határ. Koppints egy sorra a részletekért.',trimester:'Csak azt mutatjuk, amiben a források szerint tényleg különbözik a három trimeszter.',planner:'Jelöld, mit tervezel vagy mit ettél az adott napon; a heti összesítő a hét ajánlásaihoz méri. Csak ezen az eszközön tárolódik.',example:'Alapanyagok, receptek nélkül.',nutrients:'Az EFSA napi referenciaértékeiből; a kiválasztott trimeszterre. Koppints a részletekért.',ingredients:'Válassz tápanyagot, és megmutatjuk, milyen alapanyagokból fedezheted.'},
+  nGroup:'Élelmiszercsoport', nNutrient:'Tápanyag', calcNote:'A heti és havi értékek a forrásban megadott napi vagy heti ajánlásból számolva (1 hónap = 30 nap).',
+  atMost:'legfeljebb', noOwn:'nincs külön mennyiség – fehérjeforrás', avg:'átlagosan',
+  units:{portion:'adag',egg:'tojás',glass:'pohár',occasion:'alkalom',handful:'marék',gram:'g'},
+  st:{ok:'✓ rendben',low:'↓ kevés',high:'↑ a sáv felett',near:'• közel a határhoz',over:'! a határ felett'},
+  dayShort:['H','K','Sze','Cs','P','Szo','V'], dayLong:['Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat','Vasárnap'],
+  loadEx:'Mintahét betöltése', confirmLoad:'Felülírod a tervet? Koppints újra', clearWeek:'Hét törlése', confirmClear:'Biztosan törlöd? Koppints újra',
+  weekTotal:'Heti összesítő', dayTarget:(x)=>'napi cél: '+x, weekTarget:(x)=>'heti cél: '+x, weekLimit:(x)=>'heti határ: '+x, soFar:(x)=>'a héten eddig: '+x, planned:'terv',
+  triIn:['','Az első trimeszterben','A második trimeszterben','A harmadik trimeszterben'], toPlanner:'Betöltés a tervezőbe', exRules:'Hogyan állt össze?',
+  focusTitle:'Most kiemelten fontos', energyChart:'Többlet energia (kcal/nap)', proteinChart:'Többlet fehérje (g/nap)', oefi:'OEFI (2005, hazai)',
+  onePortion:'Mi számít 1 adagnak?', whyGood:'Miért jó?', triNotes:'Trimeszterenként', huResearch:'Hazai kutatás', otherRecs:'Más ajánlások', ingredients:'Ajánlott hozzávalók', careful:'Figyelj', perTri:'Trimeszterenként (napi)', back:'Vissza', foodSrc:'Élelmiszer-források', suppDose:'Pótlás, adagolás',
+  aboutNutT:'Mennyit? – hogyan számolunk', aboutNut:'Az élelmiszercsoportok mennyiségei a hazai Okostányérból (MDOSZ, 2021), az OEFI 2005-ös várandós ajánlásából, valamint az NHS, a WHO és az FDA/EPA ajánlásaiból valók; a tápanyagok napi értékei az EFSA referenciaértékei. Ahol a források eltérnek, mindkettőt mutatjuk, a biztonsági korlátoknál a szigorúbbat követjük. A heti és havi értékek számítottak (1 hónap = 30 nap). Trimeszterenként csak ott térünk el, ahol a forrás ezt kimondja.',
   lockTitle:'Védett tartalom', lockText:'Add meg a jelszót a PVisu megnyitásához.', pw:'Jelszó', remember:'Jegyezze meg ezen az eszközön',
   unlock:'Megnyitás', unlocking:'Feloldás…', badPw:'Hibás jelszó. Próbáld újra.', showPw:'Mutasd', hidePw:'Elrejt',
   noCrypto:'Ez a böngésző nem tudja feloldani a tartalmat. Nyisd meg HTTPS-en, egy friss böngészőben.',
@@ -525,6 +643,22 @@ en: {
   devStages:'Stages of development', milestones:'Milestones', mindTitle:'The emotional side, from the ANYA-füzet booklet', openWeeks:'Open these weeks',
   stagesIntro:'Pregnancy in three trimesters and developmental stages. Tap a week for details.',
   tlStart:'Week 1', tlEnd:'Week 42',
+  tabPlan:'How much?', nPer:{day:'Day',week:'Week',month:'Month'}, perWord:{day:'a day',week:'a week',month:'a month (30 days)'},
+  planIntroTop:'Recommended amounts per day, week and month, by trimester, with a source beside every number. Switch views and choose what to show.',
+  customize:'Customise', reset:'Reset', moveUp:'Move up', moveDown:'Move down', layMods:'Modules', layGroups:'Food groups', layNuts:'Nutrients', hiddenMods:'Hidden modules:',
+  mods:{amounts:'Recommended amounts',trimester:'What changes by trimester?',planner:'Weekly planner',example:'Example week',nutrients:'Nutrients per day, week and month',ingredients:'Suggested ingredients'},
+  modSub:{amounts:'By food group. The band is the recommended range; a pink band is an upper limit. Tap a row for details.',trimester:'Only what the sources say really differs between the three trimesters.',planner:'Mark what you plan or ate each day; the weekly summary compares it with the week’s recommendations. Stored only on this device.',example:'Ingredients, no recipes.',nutrients:'From EFSA’s daily reference values, for the selected trimester. Tap for details.',ingredients:'Pick a nutrient to see which ingredients provide it.'},
+  nGroup:'Food group', nNutrient:'Nutrient', calcNote:'Weekly and monthly figures are calculated from the daily or weekly recommendation in the source (1 month = 30 days).',
+  atMost:'at most', noOwn:'no separate amount – a protein source', avg:'on average',
+  units:{portion:['portion','portions'],egg:['egg','eggs'],glass:['glass','glasses'],occasion:['time','times'],handful:['handful','handfuls'],gram:['g','g']},
+  st:{ok:'✓ on target',low:'↓ below',high:'↑ above the range',near:'• near the limit',over:'! over the limit'},
+  dayShort:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], dayLong:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+  loadEx:'Load the example week', confirmLoad:'Overwrite your plan? Tap again', clearWeek:'Clear the week', confirmClear:'Clear everything? Tap again',
+  weekTotal:'Weekly summary', dayTarget:(x)=>'daily target: '+x, weekTarget:(x)=>'weekly target: '+x, weekLimit:(x)=>'weekly limit: '+x, soFar:(x)=>'this week so far: '+x, planned:'planned',
+  triIn:['','In the first trimester','In the second trimester','In the third trimester'], toPlanner:'Load into the planner', exRules:'How it was put together',
+  focusTitle:'In focus now', energyChart:'Extra energy (kcal a day)', proteinChart:'Extra protein (g a day)', oefi:'OEFI (2005, Hungary)',
+  onePortion:'What counts as 1 portion?', whyGood:'Why it matters', triNotes:'By trimester', huResearch:'Hungarian research', otherRecs:'Other recommendations', ingredients:'Suggested ingredients', careful:'Take care', perTri:'By trimester (a day)', back:'Back', foodSrc:'Food sources', suppDose:'Supplements and dose',
+  aboutNutT:'How much? – how we calculate', aboutNut:'Food-group amounts come from the Hungarian Okostányér (MDOSZ, 2021), the 2005 Hungarian national pregnancy guidance (OEFI) and NHS, WHO and FDA/EPA advice; daily nutrient values are EFSA reference values. Where sources differ we show both and, for safety limits, follow the stricter one. Weekly and monthly figures are calculated (1 month = 30 days). We only show trimester differences where a source states them.',
   lockTitle:'Protected content', lockText:'Enter the password to open PVisu.', pw:'Password', remember:'Remember on this device',
   unlock:'Unlock', unlocking:'Unlocking…', badPw:'Wrong password. Try again.', showPw:'Show', hidePw:'Hide',
   noCrypto:'This browser cannot unlock the content. Open it over HTTPS in an up-to-date browser.',
@@ -884,8 +1018,10 @@ function viewSymptoms(){
 function viewFood(){
   const F = D.food;
   let h = '<div class="pagehead"><h1>' + esc(t('navFood')) + '</h1><p>' + esc(t('foodIntro')) + '</p></div>';
-  h += '<div class="controls"><div class="seg" role="group">' + segBtn('foodTab', 'eat', t('tabEat')) + segBtn('foodTab', 'nut', t('tabNut')) + segBtn('foodTab', 'avoid', t('tabAvoid')) + segBtn('foodTab', 'weight', t('tabWeight')) + '</div></div>';
-  if (S.foodTab === 'eat') {
+  h += '<div class="controls"><div class="seg" role="group">' + segBtn('foodTab', 'plan', t('tabPlan')) + segBtn('foodTab', 'eat', t('tabEat')) + segBtn('foodTab', 'nut', t('tabNut')) + segBtn('foodTab', 'avoid', t('tabAvoid')) + segBtn('foodTab', 'weight', t('tabWeight')) + '</div></div>';
+  if (S.foodTab === 'plan') {
+    h += viewNutrition();
+  } else if (S.foodTab === 'eat') {
     h += '<p class="energy">' + esc(L(F.energy)) + srcBtn(F.energy.s) + '</p><div class="groups">' + F.groups.map((g) => '<article class="gcard"><h3>' + esc(L(g.n)) + '</h3><span class="amt">' + esc(L(g.amt)) + '</span><p>' + esc(L(g.why)) + '</p><p class="muted small"><b>' + esc(t('examples')) + ':</b> ' + esc(L(g.ex)) + srcBtn(g.s) + '</p></article>').join('') + '</div>';
   } else if (S.foodTab === 'nut') {
     let list = F.nutrients.slice();
@@ -916,6 +1052,248 @@ function viewFood(){
       '</tbody></table></div><p class="muted small" style="margin:10px 0 0">' + esc(L(F.weight.note)) + srcBtn(F.weight.ns) + '</p></section>';
   }
   return h;
+}
+
+/* ---------- nutrition: how much, planner ---------- */
+const NUTR = () => D.nutrition;
+const PERF = {day: {day: 1, week: 7, month: 30}, week: {day: 1 / 7, week: 1, month: 30 / 7}};
+const MODS = ['amounts', 'trimester', 'planner', 'example', 'nutrients', 'ingredients'];
+const effTri = () => S.nTri || triOf(curWeek() || S.week);
+const fnum = (v) => nf(v, Math.abs(v) >= 10 ? 0 : 1);
+const grp = (id) => NUTR().groups.find((g) => g.id === id);
+const nutr = (id) => NUTR().nutrients.find((n) => n.id === id);
+function uName(u, v){ const x = t('units')[u]; return Array.isArray(x) ? (Math.abs(v - 1) < 1e-9 ? x[0] : x[1]) : x; }
+function mergeOrder(saved, defs){ const out = (saved || []).filter((x) => defs.includes(x)); defs.forEach((x) => { if (!out.includes(x)) out.push(x); }); return out; }
+function layout(){
+  const L0 = S.nLayout || {};
+  return {
+    mods: mergeOrder(L0.mods, MODS), modsOff: (L0.modsOff || []).slice(),
+    groups: mergeOrder(L0.groups, NUTR().groups.map((g) => g.id)), groupsOff: (L0.groupsOff || []).slice(),
+    nuts: mergeOrder(L0.nuts, NUTR().nutrients.map((n) => n.id)), nutsOff: (L0.nutsOff || []).slice()
+  };
+}
+function saveLayout(Lo){ S.nLayout = Lo; if (Lo) store.set('nLayout', Lo); else store.del('nLayout'); }
+const visGroups = (Lo) => Lo.groups.filter((id) => !Lo.groupsOff.includes(id)).map(grp);
+const visNuts = (Lo) => Lo.nuts.filter((id) => !Lo.nutsOff.includes(id)).map(nutr);
+const planTotal = (id) => S.plan.days.reduce((a, d) => a + (d[id] || 0), 0);
+const planHasData = () => S.plan.days.some((d) => Object.values(d).some((v) => v > 0));
+function savePlan(){ store.set('plan', S.plan); }
+function arm(kind){
+  S.armed = kind; render();
+  setTimeout(() => { if (S.armed === kind) { const ae = document.activeElement, fk = focusKey(ae); S.armed = null; render(); if (fk && !document.contains(ae)) refocus(fk); } }, 4000);
+}
+
+// Both ends of a range share one precision (e.g. "9–13", not "8.6–13").
+function rangeTxt(a, b){ const d = Math.max(Math.abs(a), Math.abs(b)) >= 10 ? 0 : 1; return Math.abs(a - b) < 1e-9 ? nf(b, d) : nf(a, d) + '–' + nf(b, d); }
+function massTxt(g, a, b){
+  if (g.ml) return rangeTxt(g.ml * a / 1000, g.ml * b / 1000) + (S.lang === 'hu' ? ' l' : ' L');
+  if (!g.g) return '';
+  const x = g.g * a, y = g.g * b;
+  return y >= 1000 ? rangeTxt(x / 1000, y / 1000) + ' kg' : rangeTxt(x, y) + ' g';
+}
+// Recommended amount of a food group for a period: {main, mass}.
+function amountParts(g, per){
+  if (g.kind === 'free') return {main: t('noOwn'), mass: ''};
+  const f = PERF[g.per][per], approx = f < 1 ? '≈ ' : '';
+  if (g.kind === 'limit') {
+    const a = (g.soft != null ? g.soft : g.max) * f, b = g.max * f;
+    return {main: approx + t('atMost') + ' ' + rangeTxt(a, b) + ' ' + uName(g.unit, b), mass: g.unit === 'gram' ? '' : massTxt(g, a, b)};
+  }
+  const a = g.min * f, b = g.max * f;
+  return {main: approx + rangeTxt(a, b) + ' ' + uName(g.unit, b), mass: massTxt(g, a, b)};
+}
+function stOf(g, v, f){
+  if (g.kind === 'free') return null;
+  const hi = g.max * f + 1e-9;
+  if (g.kind === 'limit') { if (v > hi) return 'over'; if (g.soft != null && v > g.soft * f + 1e-9) return 'near'; return 'ok'; }
+  if (v < g.min * f - 1e-9) return 'low';
+  return v > hi ? 'high' : 'ok';
+}
+// One row of a meter list: name, figure, and a bar showing the recommended band (and the planned amount).
+function meterRow(g, per, planned){
+  const f = PERF[g.per][per], ap = amountParts(g, per);
+  const hi = g.kind === 'free' ? 0 : g.max * f, lo = g.kind === 'target' ? g.min * f : 0;
+  const scaleMax = Math.max(hi * (g.kind === 'limit' ? 1.3 : 1.25), planned || 0, 1);
+  const pct = (x) => Math.max(0, Math.min(100, x / scaleMax * 100));
+  let bar = '';
+  if (g.kind === 'limit') {
+    bar += '<span class="band lim" style="left:0;width:' + pct(hi).toFixed(1) + '%"></span>';
+    if (g.soft != null) bar += '<span class="tick" style="left:' + pct(g.soft * f).toFixed(1) + '%"></span>';
+    bar += '<span class="tick" style="left:' + pct(hi).toFixed(1) + '%"></span>';
+  } else if (g.kind === 'target') {
+    bar += '<span class="band" style="left:' + pct(lo).toFixed(1) + '%;width:' + Math.max(1.5, pct(hi) - pct(lo)).toFixed(1) + '%"></span>';
+  }
+  let right = '';
+  if (planned != null) {
+    const s = stOf(g, planned, f);
+    if (g.kind !== 'free') bar += '<span class="fill' + (g.kind === 'limit' ? ' lim' : '') + (s === 'over' ? ' over' : '') + '" style="width:' + pct(planned).toFixed(1) + '%"></span>';
+    right = '<span><b>' + esc(fnum(planned)) + '</b> ' + esc(t('planned')) + (s ? ' <span class="st ' + s + '">' + esc(t('st')[s]) + '</span>' : '') + '</span>';
+  }
+  const aria = L(g.n) + ': ' + ap.main + (ap.mass ? ' (' + ap.mass + ')' : '') + (g.kind === 'free' ? '' : ' ' + t('perWord')[per]) + (planned != null ? ', ' + t('planned') + ' ' + fnum(planned) : '');
+  return '<li><button class="meter" data-act="grp" data-v="' + g.id + '" aria-label="' + esc(aria) + '"><span class="mn">' + esc(L(g.n)) + '</span>' +
+    '<span class="mf"><span>' + esc(ap.main) + (ap.mass ? ' · ' + esc(ap.mass) : '') + '</span>' + right + '</span>' +
+    (g.kind === 'free' ? '' : '<span class="track" aria-hidden="true">' + bar + '</span>') + '</button></li>';
+}
+function modShell(id, body){ return '<section class="mod" id="mod-' + id + '"><header><h2>' + esc(t('mods')[id]) + '</h2><p>' + esc(t('modSub')[id]) + '</p></header>' + body + '</section>'; }
+
+function modAmounts(Lo){
+  const per = S.nPer, gs = visGroups(Lo);
+  let h = '<ul class="meters">' + gs.map((g) => meterRow(g, per, null)).join('') + '</ul>';
+  h += '<div class="tablewrap"><table class="ntable"><thead><tr><th>' + esc(t('nGroup')) + '</th>' + ['day', 'week', 'month'].map((p) => '<th>' + esc(t('nPer')[p]) + '</th>').join('') + '</tr></thead><tbody>' +
+    gs.map((g) => '<tr><th><button class="linkbtn" data-act="grp" data-v="' + g.id + '">' + esc(L(g.n)) + '</button></th>' + ['day', 'week', 'month'].map((p) => { const a = amountParts(g, p); return '<td' + (p === per ? ' class="cur"' : '') + '>' + esc(g.kind === 'free' ? '–' : a.main) + (a.mass ? '<small>' + esc(a.mass) + '</small>' : '') + '</td>'; }).join('') + '</tr>').join('') +
+    '</tbody></table></div><p class="calc">' + esc(t('calcNote')) + '</p>';
+  return modShell('amounts', h);
+}
+
+// Grouped column chart for the three trimesters. Bars <= 24px, rounded data end, labels only on the selected trimester.
+function triChartSvg(title, unit, series, sel){
+  const W = 320, H = 168, x0 = 8, x1 = 312, yb = 132, yt = 24;
+  const maxV = Math.max(...series.flatMap((se) => [1, 2, 3].map((k) => se.v[k]))) * 1.12;
+  const gw = (x1 - x0) / 3, bw = 22, gap = 2, tot = series.length * bw + (series.length - 1) * gap;
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(title) + '">';
+  s += '<line x1="' + x0 + '" y1="' + yb + '" x2="' + x1 + '" y2="' + yb + '" stroke="var(--line)" stroke-width="1"/>';
+  [1, 2, 3].forEach((k, gi) => {
+    const cx = x0 + gw * gi + gw / 2, on = k === sel;
+    series.forEach((se, si) => {
+      const v = se.v[k], h = Math.max(2, v / maxV * (yb - yt)), x = cx - tot / 2 + si * (bw + gap), y = yb - h, r = Math.min(4, h);
+      s += '<path d="M' + r1(x) + ' ' + yb + 'V' + r1(y + r) + 'Q' + r1(x) + ' ' + r1(y) + ' ' + r1(x + r) + ' ' + r1(y) + 'H' + r1(x + bw - r) + 'Q' + r1(x + bw) + ' ' + r1(y) + ' ' + r1(x + bw) + ' ' + r1(y + r) + 'V' + yb + 'Z" fill="var(' + se.c + ')" opacity="' + (on ? 1 : 0.42) + '"/>';
+      const tip = se.name + ' · ' + t('triName')[k] + ': ' + se.t[k] + ' ' + unit;
+      s += '<rect x="' + r1(x - 2) + '" y="' + yt + '" width="' + (bw + 4) + '" height="' + (yb - yt) + '" fill="transparent" tabindex="0" role="img" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '"/>';
+      if (on) s += '<text x="' + r1(x + bw / 2) + '" y="' + r1(y - 6) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">' + esc(se.t[k]) + '</text>';
+    });
+    s += '<text x="' + r1(cx) + '" y="' + (yb + 18) + '" text-anchor="middle" font-size="12" font-weight="' + (on ? 800 : 600) + '" fill="' + (on ? 'var(--ink)' : 'var(--ink-2)') + '">' + esc(t('triShort')[k]) + '</text>';
+  });
+  return s + '</svg>';
+}
+function triTable(series, sel){
+  return '<table class="ttable"><thead><tr><th></th>' + [1, 2, 3].map((k) => '<th' + (k === sel ? ' class="sel"' : '') + '>' + esc(t('triShort')[k]) + '</th>').join('') + '</tr></thead><tbody>' +
+    series.map((se) => '<tr><td>' + esc(se.name) + '</td>' + [1, 2, 3].map((k) => '<td' + (k === sel ? ' class="sel"' : '') + '>' + esc(se.t[k]) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+}
+function modTrimester(){
+  const tri = effTri(), N0 = NUTR(), en = nutr('energy'), pr = nutr('protein');
+  const plus = (o, u) => ({1: '+' + nf(o[1], 0) + u, 2: '+' + nf(o[2], 0) + u, 3: '+' + nf(o[3], 0) + u});
+  const eSer = [{name: 'EFSA', c: '--c1', v: en.byTri, t: plus(en.byTri, '')}, {name: t('oefi'), c: '--c2', v: en.oefi.v, t: en.oefi.t}];
+  const pSer = [{name: 'EFSA', c: '--c1', v: pr.byTri, t: plus(pr.byTri, '')}];
+  let h = '<div class="tcharts">' +
+    '<figure class="tc" style="margin:0"><h3>' + esc(t('energyChart')) + srcBtn(['efsa_drv', 'hu_oefi2005']) + '</h3><div class="legend"><span><i style="background:var(--c1)"></i>EFSA</span><span><i style="background:var(--c2)"></i>' + esc(t('oefi')) + '</span></div>' +
+      triChartSvg(t('energyChart'), 'kcal', eSer, tri) + triTable(eSer, tri) + '</figure>' +
+    '<figure class="tc" style="margin:0"><h3>' + esc(t('proteinChart')) + srcBtn(['efsa_drv', 'efsa_protein']) + '</h3>' +
+      triChartSvg(t('proteinChart'), 'g', pSer, tri) + triTable(pSer, tri) + '</figure></div>';
+  const notes = (N0.focus[tri] || []).map(fact).join('') + (tri > 1 ? en.alt.slice(1, 2).map(fact).join('') : '');
+  h += '<div class="focusbox"><h3>' + esc(t('triIn')[tri]) + ' · ' + esc(t('focusTitle')) + '</h3><ul>' + notes + '</ul></div>';
+  return modShell('trimester', h);
+}
+
+// Daily nutrient amount scaled to a period, with unit stepping (µg → mg → g → kg).
+function nutQty(n, tri, per){
+  const f = {day: 1, week: 7, month: 30}[per], v = n.byTri ? n.byTri[tri] : n.day;
+  let [a, b] = Array.isArray(v) ? [v[0] * f, v[1] * f] : [v * f, v * f], u = n.unit;
+  const up = (from, to) => { if (u === from && a >= 1000) { a /= 1000; b /= 1000; u = to; } };
+  up('µg', 'mg'); up('mg', 'g'); up('g', 'kg');
+  const fmt = (x) => nf(x, x >= 100 ? 0 : x >= 10 ? 1 : 2);
+  return (n.inc ? '+' : '') + (Math.abs(a - b) < 1e-9 ? fmt(b) : fmt(a) + '–' + fmt(b)) + ' ' + u;
+}
+function modNutrients(Lo){
+  const tri = effTri(), per = S.nPer, ns = visNuts(Lo);
+  const h = '<div class="tablewrap"><table class="ntable"><thead><tr><th>' + esc(t('nNutrient')) + '</th>' + ['day', 'week', 'month'].map((p) => '<th>' + esc(t('nPer')[p]) + '</th>').join('') + '</tr></thead><tbody>' +
+    ns.map((n) => '<tr><th><button class="linkbtn" data-act="nut" data-v="' + n.id + '">' + esc(L(n.n)) + '</button></th>' + ['day', 'week', 'month'].map((p) => '<td' + (p === per ? ' class="cur"' : '') + '>' + esc(nutQty(n, tri, p)) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div><p class="calc">' + esc(t('calcNote')) + srcBtn(['efsa_drv']) + '</p>';
+  return modShell('nutrients', h);
+}
+
+function modPlanner(Lo){
+  const d = S.planDay, day = S.plan.days[d], gs = visGroups(Lo).filter((g) => g.plan);
+  let h = '<div class="days" role="group" aria-label="' + esc(t('mods').planner) + '">' + t('dayShort').map((x, i) => '<button class="day' + (Object.values(S.plan.days[i]).some((v) => v > 0) ? ' has' : '') + '" data-act="pday" data-v="' + i + '" aria-pressed="' + (i === d) + '" aria-label="' + esc(t('dayLong')[i]) + '">' + esc(x) + '</button>').join('') + '</div>';
+  h += '<h3 class="sub2">' + esc(t('dayLong')[d]) + '</h3><ul class="steps">' + gs.map((g) => {
+    const v = day[g.id] || 0;
+    let hint;
+    if (g.kind === 'free') hint = t('noOwn') + ' · ' + t('soFar', fnum(planTotal(g.id)));
+    else if (g.per === 'day') hint = t('dayTarget', amountParts(g, 'day').main);
+    else hint = t(g.kind === 'limit' ? 'weekLimit' : 'weekTarget', amountParts(g, 'week').main) + ' · ' + t('soFar', fnum(planTotal(g.id)));
+    return '<li class="step"><div><span class="sn">' + esc(L(g.n)) + '</span><span class="sh">' + esc(hint) + '</span></div><div class="stepper"><button data-act="pdec" data-v="' + g.id + '" aria-label="' + esc(L(g.n)) + ' −1"' + (v <= 0 ? ' disabled' : '') + '>−</button><output>' + v + '</output><button data-act="pinc" data-v="' + g.id + '" aria-label="' + esc(L(g.n)) + ' +1">+</button></div></li>';
+  }).join('') + '</ul>';
+  h += '<div class="pactions"><button class="btn ghost' + (S.armed === 'load' ? ' armed' : '') + '" data-act="pload">' + esc(S.armed === 'load' ? t('confirmLoad') : t('loadEx')) + '</button><button class="btn ghost' + (S.armed === 'clear' ? ' armed' : '') + '" data-act="pclear">' + esc(S.armed === 'clear' ? t('confirmClear') : t('clearWeek')) + '</button></div>';
+  h += '<h3 class="sub2">' + esc(t('weekTotal')) + '</h3><ul class="meters">' + gs.map((g) => meterRow(g, 'week', planTotal(g.id))).join('') + '</ul>';
+  return modShell('planner', h);
+}
+
+function modExample(){
+  const tri = effTri(), E = NUTR().example;
+  let h = '<div class="exdays">' + E.days.map((dd, i) => '<details class="exday"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(t('dayLong')[i]) + '</b><span>' + esc(dd.i[S.lang][0]) + '</span>' + IC.chev + '</summary><ul>' + dd.i[S.lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></details>').join('') + '</div>';
+  h += '<div class="focusbox"><h3>' + esc(t('triIn')[tri]) + '</h3><ul>' + (E.extra[tri] || []).map(fact).join('') + '</ul></div>';
+  h += '<p class="calc"><b>' + esc(t('exRules')) + '</b> ' + esc(L(E.rules)) + srcBtn(E.rules.s) + '</p>';
+  h += '<div class="pactions"><button class="btn ghost' + (S.armed === 'load' ? ' armed' : '') + '" data-act="pload">' + esc(S.armed === 'load' ? t('confirmLoad') : t('toPlanner')) + '</button></div>';
+  return modShell('example', h);
+}
+
+function modIngredients(){
+  const tri = effTri(), N0 = NUTR(), focus = (N0.focus[tri] || []).map((x) => x.id), keys = Object.keys(N0.nutrientFoods);
+  const ordered = focus.filter((k) => keys.includes(k)).concat(keys.filter((k) => !focus.includes(k)));
+  const sel = S.nFocus && keys.includes(S.nFocus) ? S.nFocus : ordered[0], foods = N0.nutrientFoods[sel];
+  let h = '<div class="chips wrapc" role="group">' + ordered.map((k) => '<button class="chip' + (focus.includes(k) ? ' star' : '') + '" data-act="nfocus" data-v="' + k + '" aria-pressed="' + (k === sel) + '">' + esc(L(nutr(k).n)) + '</button>').join('') + '</div>';
+  const fnote = (N0.focus[tri] || []).find((x) => x.id === sel);
+  if (fnote) h += '<p class="small" style="margin:10px 0 0"><b>★ ' + esc(t('focusTitle')) + ':</b> ' + esc(L(fnote)) + srcBtn(fnote.s) + '</p>';
+  h += '<div class="inglist">' + foods[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(foods.s) + ' <button class="linkbtn" data-act="nut" data-v="' + sel + '">' + esc(L(nutr(sel).n)) + ' →</button></p>';
+  return modShell('ingredients', h);
+}
+
+function viewNutrition(){
+  const Lo = layout(), tri = effTri();
+  let h = '<p class="muted small" style="margin:-4px 0 12px;max-width:68ch">' + esc(t('planIntroTop')) + '</p>';
+  h += '<div class="ncontrols"><div class="seg" role="group">' + ['day', 'week', 'month'].map((p) => '<button data-act="nper" data-v="' + p + '" aria-pressed="' + (S.nPer === p) + '">' + esc(t('nPer')[p]) + '</button>').join('') + '</div>' +
+    '<div class="seg" role="group" aria-label="Trimester">' + [1, 2, 3].map((k) => '<button data-act="ntri" data-v="' + k + '" aria-pressed="' + (tri === k) + '" aria-label="' + esc(t('triName')[k]) + '">' + esc(t('triShort')[k]) + '</button>').join('') + '</div>' +
+    '<button class="btn ghost" data-act="ncustom">' + esc(t('customize')) + '</button></div>';
+  const R = {amounts: modAmounts, trimester: modTrimester, planner: modPlanner, example: modExample, nutrients: modNutrients, ingredients: modIngredients};
+  Lo.mods.filter((m) => !Lo.modsOff.includes(m)).forEach((m) => { h += R[m](Lo); });
+  if (Lo.modsOff.length) h += '<p class="hiddenmods">' + esc(t('hiddenMods')) + ' ' + esc(Lo.modsOff.map((m) => t('mods')[m]).join(', ')) + ' · <button class="linkbtn" data-act="ncustom">' + esc(t('customize')) + '</button></p>';
+  return h;
+}
+
+function triNotesHtml(tr, sel){
+  return '<h4>' + esc(t('triNotes')) + '</h4>' + [1, 2, 3].filter((k) => tr[k]).map((k) => '<div class="trinote' + (k === sel ? ' sel' : '') + '"><b>' + esc(t('triName')[k]) + '</b>' + tr[k].map((x) => esc(L(x)) + srcBtn(x.s)).join(' ') + '</div>').join('');
+}
+function groupSheet(id){
+  const g = grp(id); if (!g) return '';
+  const tri = effTri(), per = S.nPer;
+  let h = '';
+  if (g.kind === 'free') h += '<div class="gbig"><span>' + esc(L(g.info)) + srcBtn(g.info.s) + '</span></div>';
+  else {
+    const a = amountParts(g, per);
+    h += '<div class="gbig"><b>' + esc(a.main) + '</b><span>' + esc(t('perWord')[per]) + '</span>' + srcBtn(g.s) + (a.mass ? '<small>' + esc(a.mass) + '</small>' : '') + '</div>';
+    h += '<div class="tablewrap" style="margin-top:10px"><table class="ntable"><tbody>' + ['day', 'week', 'month'].map((p) => { const a2 = amountParts(g, p); return '<tr><th>' + esc(t('nPer')[p]) + '</th><td' + (p === per ? ' class="cur"' : '') + '>' + esc(a2.main) + (a2.mass ? '<small>' + esc(a2.mass) + '</small>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="calc">' + esc(t('calcNote')) + '</p>';
+  }
+  h += '<h4>' + esc(t('onePortion')) + '</h4><p>' + esc(L(g.portion)) + srcBtn(g.portion.s) + '</p>';
+  if (g.why && g.why.length) h += '<h4>' + esc(t('whyGood')) + '</h4><ul>' + g.why.map(fact).join('') + '</ul>';
+  if (g.tri) h += triNotesHtml(g.tri, tri);
+  if (g.hu_res) h += '<h4>' + esc(t('huResearch')) + '</h4><p>' + esc(L(g.hu_res)) + srcBtn(g.hu_res.s) + '</p>';
+  if (g.alt && g.alt.length) h += '<h4>' + esc(t('otherRecs')) + '</h4><ul>' + g.alt.map(fact).join('') + '</ul>';
+  if (g.ing) h += '<h4>' + esc(t('ingredients')) + '</h4><div class="inglist">' + g.ing[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(g.ing.s) + '</p>';
+  if (g.caution && g.caution.length) h += '<div class="redbox"><h4>' + esc(t('careful')) + '</h4><ul class="red">' + g.caution.map(fact).join('') + '</ul></div>';
+  return '<div class="cardbody" style="padding:0">' + h + '</div>';
+}
+function nutSheet(id){
+  const n = nutr(id); if (!n) return '';
+  const tri = effTri(), per = S.nPer, card = n.ref ? D.food.nutrients.find((x) => x.id === n.ref) : null, foods = NUTR().nutrientFoods[n.id];
+  let h = '<div class="gbig"><b>' + esc(nutQty(n, tri, per)) + '</b><span>' + esc(t('perWord')[per]) + '</span>' + srcBtn(n.s) + (n.byTri ? '<small>' + esc(t('triName')[tri]) + '</small>' : '') + '</div>';
+  h += '<div class="tablewrap" style="margin-top:10px"><table class="ntable"><tbody>' + ['day', 'week', 'month'].map((p) => '<tr><th>' + esc(t('nPer')[p]) + '</th><td' + (p === per ? ' class="cur"' : '') + '>' + esc(nutQty(n, tri, p)) + '</td></tr>').join('') + '</tbody></table></div><p class="calc">' + esc(t('calcNote')) + '</p>';
+  if (n.byTri) h += '<h4>' + esc(t('perTri')) + '</h4><div class="tablewrap"><table class="ntable"><tbody>' + [1, 2, 3].map((k) => '<tr><th>' + esc(t('triName')[k]) + '</th><td' + (k === tri ? ' class="cur"' : '') + '>' + esc(nutQty(n, k, 'day')) + '</td></tr>').join('') + '</tbody></table></div>';
+  if (n.tri) h += triNotesHtml(n.tri, tri);
+  if (card) h += '<h4>' + esc(t('whyGood')) + '</h4><p>' + esc(L(card.why)) + srcBtn(card.s) + '</p><h4>' + esc(t('suppDose')) + '</h4><p>' + esc(L(card.dose)) + srcBtn(card.s) + '</p>' + (card.note ? '<p class="small muted">' + esc(L(card.note)) + '</p>' : '');
+  else if (n.why) h += '<h4>' + esc(t('whyGood')) + '</h4><ul>' + n.why.map(fact).join('') + '</ul>';
+  if (n.alt && n.alt.length) h += '<h4>' + esc(t('otherRecs')) + '</h4><ul>' + n.alt.map(fact).join('') + '</ul>';
+  if (foods) h += '<h4>' + esc(t('ingredients')) + '</h4><div class="inglist">' + foods[S.lang].map((x) => '<span class="ing">' + esc(x) + '</span>').join('') + '</div><p class="calc">' + srcBtn(foods.s) + '</p>';
+  else if (card) h += '<h4>' + esc(t('foodSrc')) + '</h4><p>' + esc(L(card.food)) + srcBtn(card.s) + '</p>';
+  return '<div class="cardbody" style="padding:0">' + h + '</div>';
+}
+function customizeSheet(){
+  const Lo = layout();
+  const sec = (title, key, items) => '<h3 class="laytitle">' + esc(title) + '</h3><ul class="lay">' + items.map((it, i) => '<li><label><input type="checkbox" data-act="layshow" data-k="' + key + '" data-v="' + it.id + '"' + (Lo[key + 'Off'].includes(it.id) ? '' : ' checked') + '> ' + esc(it.name) + '</label>' +
+    '<button data-act="laymove" data-k="' + key + '" data-v="' + it.id + '" data-d="-1" aria-label="' + esc(t('moveUp') + ': ' + it.name) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+    '<button data-act="laymove" data-k="' + key + '" data-v="' + it.id + '" data-d="1" aria-label="' + esc(t('moveDown') + ': ' + it.name) + '"' + (i === items.length - 1 ? ' disabled' : '') + '>↓</button></li>').join('') + '</ul>';
+  return sec(t('layMods'), 'mods', Lo.mods.map((id) => ({id, name: t('mods')[id]}))) +
+    sec(t('layGroups'), 'groups', Lo.groups.map((id) => ({id, name: L(grp(id).n)}))) +
+    sec(t('layNuts'), 'nuts', Lo.nuts.map((id) => ({id, name: L(nutr(id).n)}))) +
+    '<div class="rowbtns" style="margin-top:14px"><button class="btn ghost" data-act="layreset">' + esc(t('reset')) + '</button></div>';
 }
 
 function viewTodo(){
@@ -1005,7 +1383,8 @@ en: [
  ['Your data', 'Your date, language and settings are stored only in your browser on this device; nothing is sent anywhere.', null]
 ]};
 function viewAbout(){
-  return '<div class="pagehead"><h1>' + esc(t('about')) + '</h1></div><div class="prose">' + ABOUT[S.lang].map(([h, p, s]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + srcBtn(s) + '</p>').join('') + '</div>';
+  const items = ABOUT[S.lang].concat([[t('aboutNutT'), t('aboutNut'), ['hu_okos2021', 'hu_oefi2005', 'hu_hulman2024', 'efsa_drv', 'nhs_fish', 'nhs_meat', 'who_diet', 'fda_fish']]]);
+  return '<div class="pagehead"><h1>' + esc(t('about')) + '</h1></div><div class="prose">' + items.map(([h, p, s]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + srcBtn(s) + '</p>').join('') + '</div>';
 }
 function viewMore(){
   const items = [['checkups', IC.checkups], ['books', IC.books], ['sources', IC.sources], ['about', IC.about]];
@@ -1064,15 +1443,27 @@ async function tryRemembered(){
 }
 
 /* ---------- sheets ---------- */
-let lastFocus = null;
-function openSheet(title, html){
-  lastFocus = document.activeElement;
-  $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html;
+let lastFocus = null, sheetKind = null;
+const sheetStack = [];
+// opts.push: when a sheet is already open, keep it so "Back" can return to it (e.g. sources opened from a detail sheet).
+function openSheet(title, html, opts){
+  const isOpen = !$('#sheet').hidden;
+  if (isOpen && opts && opts.push) sheetStack.push({title: $('#sheetTitle').textContent, html: $('#sheetBody').innerHTML, kind: sheetKind});
+  else if (!isOpen) { sheetStack.length = 0; lastFocus = document.activeElement; }
+  sheetKind = (opts && opts.kind) || null;
+  $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html; $('#sheetBody').scrollTop = 0;
   $('#sheetClose').setAttribute('aria-label', t('close'));
+  $('#sheetPrev').hidden = sheetStack.length === 0; $('#sheetPrev').setAttribute('aria-label', t('back'));
   $('#sheet').hidden = false; $('#sheetBack').hidden = false; document.body.style.overflow = 'hidden';
   $('#sheetTitle').focus();
 }
+function sheetPrev(){
+  const p = sheetStack.pop(); if (!p) return;
+  $('#sheetTitle').textContent = p.title; $('#sheetBody').innerHTML = p.html; sheetKind = p.kind;
+  $('#sheetPrev').hidden = sheetStack.length === 0; $('#sheetTitle').focus();
+}
 function closeSheet(){
+  sheetStack.length = 0; sheetKind = null;
   $('#sheet').hidden = true; $('#sheetBack').hidden = true; document.body.style.overflow = '';
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
 }
@@ -1083,7 +1474,7 @@ function openSources(str){
     const meta = [pg ? t('page', pg) : '', srcMeta(s)].filter(Boolean).join(' · ');
     return '<li><span class="org">' + esc(s.org) + '</span><span class="t">' + esc(s.title) + '</span><span class="meta">' + esc(meta) + '</span><a class="btn ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('open')) + '</a></li>';
   }).join('') + '</ul>';
-  openSheet(t('srcTitle'), html);
+  openSheet(t('srcTitle'), html, {push: true, kind: 'src'});
 }
 function openWarnings(){ const keep = S.warnAll; S.warnAll = true; const html = alertBox().replace(/<button class="linkbtn" data-act="warnall">.*?<\/button>/, ''); S.warnAll = keep; openSheet(t('whenHelp'), html); }
 function dateSheetHtml(mode, val, msg){
@@ -1158,13 +1549,28 @@ function setWeek(n){
 }
 
 /* ---------- events ---------- */
+// After a re-render replaces the focused control, put focus back on its replacement (same data-act/k/v/d, same position).
+function focusKey(el){
+  if (!el || !el.dataset || !el.dataset.act) return null;
+  let sel = '[data-act="' + el.dataset.act + '"]';
+  ['k', 'v', 'd'].forEach((a) => { if (el.dataset[a] != null) sel += '[data-' + a + '="' + CSS.escape(el.dataset[a]) + '"]'; });
+  return {sel, i: Math.max(0, [...document.querySelectorAll(sel)].indexOf(el))};
+}
+function refocus(key){
+  if (!key || (document.activeElement && document.activeElement !== document.body)) return;
+  let c = document.querySelectorAll(key.sel)[key.i] || document.querySelector(key.sel);
+  if (c && c.disabled) c = c.parentElement && c.parentElement.querySelector('button:not([disabled])');
+  if (c) c.focus({preventScroll: true});
+}
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const fk = document.activeElement === b ? focusKey(b) : null;
+  setTimeout(() => { if (fk && !document.contains(b)) refocus(fk); }, 0);
   const act = b.dataset.act, v = b.dataset.v;
   switch (act) {
     case 'nav': if (!$('#sheet').hidden) closeSheet(); go(v); break;
     case 'week': if (!$('#sheet').hidden) closeSheet(); setWeek(+v); window.scrollTo({top: 0}); break;
-    case 'lang': S.lang = v === 'en' ? 'en' : 'hu'; store.set('lang', S.lang); render(); break;
+    case 'lang': S.lang = v === 'en' ? 'en' : 'hu'; store.set('lang', S.lang); if (!$('#sheet').hidden) closeSheet(); render(); break;
     case 'set': {
       const k = b.dataset.k; let val = v;
       if (['tri', 'symTri', 'todoTri'].includes(k)) val = +val;
@@ -1189,6 +1595,41 @@ document.addEventListener('click', (e) => {
       render(); $('#sheetBody').innerHTML = dateSheetHtml('lmp', S.lmp); break; }
     case 'cleardate': S.lmp = null; store.del('lmp'); render(); $('#sheetBody').innerHTML = dateSheetHtml('lmp', ''); break;
     case 'gomine': { const cw = curWeek(); closeSheet(); if (cw) { setWeek(cw); window.scrollTo({top: 0}); } break; }
+    case 'nper': S.nPer = v; store.set('nPer', v); render(); break;
+    case 'ntri': S.nTri = +v; render(); break;
+    case 'ncustom': openSheet(t('customize'), customizeSheet(), {kind: 'custom'}); break;
+    case 'grp': { const g = grp(v); if (g) openSheet(L(g.n), groupSheet(v), {push: true, kind: 'grp'}); break; }
+    case 'nut': { const n = nutr(v); if (n) openSheet(L(n.n), nutSheet(v), {push: true, kind: 'nut'}); break; }
+    case 'nfocus': S.nFocus = v; render(); break;
+    case 'pday': S.planDay = +v; render(); break;
+    case 'pinc': case 'pdec': {
+      const day = S.plan.days[S.planDay], nv = Math.max(0, Math.min(40, (day[v] || 0) + (act === 'pinc' ? 1 : -1)));
+      if (nv) day[v] = nv; else delete day[v];
+      savePlan(); render();
+      const again = document.querySelector('[data-act="' + act + '"][data-v="' + v + '"]'); if (again && !again.disabled) again.focus();
+      break; }
+    case 'pload':
+      if (S.armed !== 'load' && planHasData()) { arm('load'); break; }
+      S.armed = null; S.plan.days = NUTR().example.days.map((dd) => Object.assign({}, dd.c)); savePlan(); render(); break;
+    case 'pclear':
+      if (S.armed !== 'clear') { arm('clear'); break; }
+      S.armed = null; S.plan.days = [{}, {}, {}, {}, {}, {}, {}]; savePlan(); render(); break;
+    case 'layshow': {
+      const Lo = layout(), off = Lo[b.dataset.k + 'Off'], i = off.indexOf(v);
+      if (b.checked) { if (i >= 0) off.splice(i, 1); } else if (i < 0) off.push(v);
+      saveLayout(Lo); render(); $('#sheetBody').innerHTML = customizeSheet();
+      const cb = document.querySelector('#sheetBody input[data-k="' + b.dataset.k + '"][data-v="' + v + '"]'); if (cb) cb.focus();
+      break; }
+    case 'laymove': {
+      const Lo = layout(), arr = Lo[b.dataset.k], i = arr.indexOf(v), j = i + (+b.dataset.d);
+      if (i >= 0 && j >= 0 && j < arr.length) {
+        arr.splice(i, 1); arr.splice(j, 0, v); saveLayout(Lo); render(); $('#sheetBody').innerHTML = customizeSheet();
+        const nb = document.querySelector('#sheetBody [data-act="laymove"][data-k="' + b.dataset.k + '"][data-v="' + v + '"][data-d="' + b.dataset.d + '"]');
+        if (nb && !nb.disabled) nb.focus(); else { const ob = document.querySelector('#sheetBody [data-act="laymove"][data-k="' + b.dataset.k + '"][data-v="' + v + '"]:not([disabled])'); if (ob) ob.focus(); }
+      }
+      break; }
+    case 'layreset': { saveLayout(null); render(); $('#sheetBody').innerHTML = customizeSheet(); const rb = document.querySelector('#sheetBody [data-act="layreset"]'); if (rb) rb.focus(); break; }
+    case 'sheetprev': sheetPrev(); break;
     case 'pwshow': { const p = $('#pw'); if (p) { const show = p.type === 'password'; p.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show)); b.textContent = show ? t('hidePw') : t('showPw'); p.focus(); } break; }
     case 'lockdev': store.del('key'); location.reload(); break;
   }
@@ -1220,6 +1661,23 @@ document.addEventListener('touchend', (e) => {
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setWeek(S.week + (dx < 0 ? 1 : -1));
 }, {passive: true});
 window.addEventListener('hashchange', () => { if (!$('#sheet').hidden) closeSheet(); if (readHash()) render(); });
+
+/* chart tooltips: hover, tap or keyboard focus on any [data-tip] element */
+const tipEl = $('#tip');
+function showTip(el){
+  const txt = el.getAttribute('data-tip'); if (!txt) return;
+  tipEl.textContent = txt; tipEl.hidden = false;
+  const r = el.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  const x = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2));
+  let y = r.top - th - 8; if (y < 8) y = r.bottom + 8;
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+}
+const tipTarget = (e) => e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+document.addEventListener('pointerover', (e) => { const el = tipTarget(e); if (el) showTip(el); });
+document.addEventListener('pointerout', (e) => { if (tipTarget(e)) tipEl.hidden = true; });
+document.addEventListener('focusin', (e) => { const el = tipTarget(e); if (el) showTip(el); else tipEl.hidden = true; });
+document.addEventListener('focusout', (e) => { if (tipTarget(e)) tipEl.hidden = true; });
+window.addEventListener('scroll', () => { tipEl.hidden = true; }, {passive: true});
 
 /* ---------- boot ---------- */
 function countCites(){

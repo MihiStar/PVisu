@@ -110,9 +110,11 @@ const core = read('data/guide-core.json');
 const health = read('data/guide-health.json');
 const food = read('data/guide-food.json');
 const care = read('data/guide-care.json');
+const nutrition = read('data/nutrition.json');
 
 const data = {
-  meta: { checked: '2026-11-28', version: 1 },
+  meta: { checked: '2026-12-10', version: 2 },
+  nutrition,
   sources, weeks,
   trimesters: core.trimesters, stages: core.stages, milestones: core.milestones,
   comparisons: core.comparisons, mind: core.mind, books: core.books,
@@ -151,6 +153,23 @@ for (let w = 1; w <= 42; w++) {
     }
   }
 }
+// Nutrition module checks: every group has text in both languages and a sourced amount,
+// example days only use known groups, nutrient links point to existing nutrient cards.
+const groupIds = new Set(nutrition.groups.map((g) => g.id));
+for (const g of nutrition.groups) {
+  if (!g.n?.hu || !g.n?.en) problems.push(`Nutrition group ${g.id}: name missing`);
+  if (g.kind !== 'free' && !(g.s && g.s.length)) problems.push(`Nutrition group ${g.id}: amount without source`);
+  if (g.kind !== 'free' && !(typeof g.max === 'number')) problems.push(`Nutrition group ${g.id}: max missing`);
+  if (!g.portion?.s?.length) problems.push(`Nutrition group ${g.id}: portion without source`);
+}
+nutrition.example.days.forEach((d, i) => {
+  for (const k of Object.keys(d.c)) if (!groupIds.has(k)) problems.push(`Example day ${i + 1}: unknown group "${k}"`);
+  if (d.i.hu.length !== d.i.en.length) problems.push(`Example day ${i + 1}: hu/en ingredient lists differ in length`);
+});
+const nutrientCards = new Set(food.nutrients.map((n) => n.id));
+for (const n of nutrition.nutrients) if (n.ref && !nutrientCards.has(n.ref)) problems.push(`Nutrient ${n.id}: ref "${n.ref}" not found`);
+for (const k of Object.keys(nutrition.nutrientFoods)) if (!nutrition.nutrients.some((n) => n.id === k)) problems.push(`nutrientFoods: unknown nutrient "${k}"`);
+
 if (problems.length) { console.error('Data problems:\n - ' + problems.join('\n - ')); process.exit(1); }
 const unused = Object.keys(sources).filter((id) => !seen.has(id));
 
